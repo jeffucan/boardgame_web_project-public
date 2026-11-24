@@ -80,7 +80,8 @@ export function drawKraken(r,tableSeats,{el,button,act}){
     center.append(el('p','최근 공개 · '+last.who+' → '+last.target+'의 '+last.slot+'번 '+names[last.kind],'last-draw'));
   }
   table.append(center);
-  if(r.phase==='intermission')table.append(button('다음 라운드',()=>act('advance'),'advance-round'));
+  if(!r.spectating&&r.phase==='intermission')table.append(button('다음 라운드',()=>act('advance'),'advance-round'));
+  if(r.spectating){if(r.phase==='end')table.append(el('h2',names[r.winner]+' 승리'));table.append(tableSeats);return table;}
   if(r.phase==='end'){
     const won=r.role===r.winner;
     const result=el('div',undefined,'end-result '+(won?'won':'lost'));

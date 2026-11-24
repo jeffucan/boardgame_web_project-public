@@ -28,7 +28,7 @@ export function drawRing(room,brief,board,{el,button,act}){
   const live=room.phase==='play',mine=live&&room.turn===me;
   const laying=r.stage==='행동 카드 놓기',moving=r.stage==='게임 말 이동';
   const key=[room.code,room.matchId,me,room.round].join('/');
-  if(selection.key!==key)selection={key,focus:r.positions[me]};
+  if(selection.key!==key)selection={key,focus:r.positions[me]??0};
   if(!p.hand.includes(selection.card))selection.card=null;
   const allowed=new Map(p.options.map(o=>[o.key,o.label]));
   const settling=moving&&room.turn===r.order.at(-1);
@@ -103,7 +103,7 @@ export function drawRing(room,brief,board,{el,button,act}){
   });
   hand.append(fan);update();inspect(selection.focus);
   const stage=el('div',undefined,'wheel-stage');
-  stage.append(felt);board.append(stage,help,detail,hand);
+  stage.append(felt);board.append(stage,help,detail);if(!room.spectating)board.append(hand);
   history(room,el,button,act,board);
 }
 
@@ -129,7 +129,7 @@ export function arrangeSurface(room,surface,brief,board,el){
     surface.classList.add('wheel-table');surface.dataset.seated='yes';return;
   }
   surface.classList.add('physical-table');
-  if(g==='othello'){surface.prepend(board);surface.dataset.seated='yes';return;}
+  if(['othello','quoridor','connect4','saboteur'].includes(g)){surface.prepend(board);surface.dataset.seated='yes';return;}
   if(g==='splendor'){
     const market=el('div',undefined,'market-rows');
     const rows=[0,1,2].map((i)=>{

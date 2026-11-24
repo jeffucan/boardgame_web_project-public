@@ -2,6 +2,9 @@ import {classicGame,classicStart,classicView,classicMove} from './rules/classic.
 import {startStrategy,strategyView,strategyMove} from './rules/strategy.js';
 import {automaticMove} from './practice-bots.js';
 const setup={
+  quoridor:[2,'밝은 칸을 눌러 말을 옮기거나 울타리 방향을 골라 길목을 막으세요.'],
+  saboteur:[4,'내 역할을 확인하고 손패를 고르세요. 통로는 회전해서 놓을 수 있고, 카드를 버리는 것도 한 차례입니다.'],
+  connect4:[2,'원하는 열을 눌러 말을 떨어뜨리세요. 가로·세로·대각선으로 네 개를 이으면 이겨요.'],
   othello:[2,'검은 돌로 먼저 시작해요. 작은 점이 있는 칸을 눌러 상대 돌을 뒤집어 보세요.'],
   dice:[3,'개인 주사위와 중립 주사위를 함께 굴려 보세요. 눈을 고르면 같은 눈이 모두 해당 카지노에 놓여요.'],
   auction:[3,'먼저 테이블을 골라 칩을 놓아 보세요. 네 번째 칩까지 놓으면 레이즈·덫·속임수를 숨길 차례예요.'],

@@ -1,3 +1,4 @@
+import {waitingRoom} from './waiting-room.js';
 import {drawKraken,roundIntro,resultMoment} from './kraken-table.js';
 import {drawPanel} from './panel.js';
 import {arrangeSurface} from './playing-surfaces.js';
@@ -5,6 +6,9 @@ import { drawStrategy } from './strategy.js';
 const $ = id => document.getElementById(id);
 const labels = { signal: '보물 상자', noise: '크라켄', empty: '빈 상자', crew: '시민팀', shadow: '마피아팀' };
 const games = {
+  quoridor:{name:'쿼리도',min:2,max:4,intro:'말을 옮길까요, 울타리를 놓을까요? 맞은편에 먼저 도착하세요.'},
+  saboteur:{name:'사보타지',min:3,max:10,intro:'누가 통로를 막고 있을까요? 도구를 지키고 금광의 위치를 추리하세요.'},
+  connect4:{name:'커넥트 포',min:2,max:2,intro:'일곱 열 중 하나에 말을 떨어뜨려 네 개를 먼저 이으세요.'},
   othello:{name:'오델로',min:2,max:2,intro:'흑돌과 백돌로 서로의 돌을 뒤집으세요. 마지막에 더 많은 돌이 내 색이면 이겨요.'},
   avalon:{name:'레지스탕스 아발론',min:5,max:10,intro:'누구와 원정을 떠날까요? 원정대에 찬반을 던지고 멀린의 정체를 지키세요.'},
   coup:{name:'레지스탕스 쿠',min:2,max:6,intro:'내게 없는 역할도 주장할 수 있어요. 상대의 말을 믿거나 도전해서 마지막 영향력을 지키세요.'},
@@ -186,7 +190,7 @@ function render() {
   $('landing').hidden = Boolean(room);
   $('room-layout').hidden = !room;
   updateScreen(game);
-  roundIntro(room,el);
+  roundIntro(room?.spectating?null:room,el);
   renderChat();
   for (const control of $('entry').querySelectorAll('button')) control.disabled = busy;
   if (!room) return;
@@ -210,7 +214,7 @@ function render() {
     $('chat-text').focus({preventScroll:true});
   }, 'quiet'));
   if (room.phase === 'lobby') toolbar.append(el('span', games[game].name, 'game-title'), title, actions);
-  else toolbar.append(el('span',room.practice?'1인 연습 · 자동 플레이어 '+(room.players.length-1)+'명':'게임 테이블  /  '+room.code,'game-title'),el('h1',games[game].name),actions);
+  else toolbar.append(el('span',room.spectating?'관전석 · '+room.code:room.practice?'1인 연습 · 자동 플레이어 '+(room.players.length-1)+'명':'게임 테이블  /  '+room.code,'game-title'),el('h1',games[game].name),actions);
   if(game!=='kraken'){
     toolbar.classList.add('edition-header');
     const image=el('img',undefined,'edition-art');
@@ -221,18 +225,8 @@ function render() {
   const host = room.me === 0;
   const board = el('div', undefined, 'seats');
   if (room.phase === 'lobby') {
-    brief.append(el('h2', '대기실 · ' + room.players.length + ('/'+({splendor:4,auction:6,dice:5,avalon:10,coup:6,othello:2}[game]??8)+'명')),
-      el('p', room.players.length < games[game].min ? '최소 ' + games[game].min + '명이 모이면 시작할 수 있습니다.' : '모두 준비를 누르면 방장이 시작할 수 있습니다.'));
-    if (room.notice) brief.append(el('p',room.notice));
-    const readyCount = room.players.filter(p=>p.ready).length;
-    brief.append(el('p','준비 완료 '+readyCount+' / '+room.players.length+'명'),
-      button(room.players[room.me].ready ? '준비 취소' : '준비', () => act('ready',{ready:!room.players[room.me].ready}),room.players[room.me].ready?'quiet':''));
-    if (host) {
-      const start = button('게임 시작', () => act('start'));
-      start.disabled ||= room.players.length < games[game].min || readyCount !== room.players.length;
-      brief.append(start);
-    }
-   } else if (room.classic) {
+    $('room').replaceChildren(waitingRoom(room,games,actions,{el,button,act}));return;
+  } else if (room.classic) {
     drawPanel(room,brief,board,{el,button,act,dieFace});
   } else if (games[game].strategy) {
     drawStrategy(room,brief,board,{el,button,act});
@@ -251,7 +245,7 @@ function render() {
     const tags = [own && '나', player.host && '방장', active && '현재 차례', labels[player.role]].filter(Boolean);
     if (room.phase==='lobby') tags.push(player.ready?'준비 완료':'준비 중');
     if (room.scores) tags.push(room.scores[target] + '점');
-    if (!room.classic && game === 'auction' && room.phase === 'play') tags.push(room.submitted[target] ? '입찰 완료' : '입찰 대기');
+    if (!room.spectating && !room.classic && game === 'auction' && room.phase === 'play') tags.push(room.submitted[target] ? '입찰 완료' : '입찰 대기');
     if (tags.length) head.append(el('small', tags.join(' · ')));
     seat.append(head);
     if (player.cards) {
@@ -298,7 +292,7 @@ function render() {
       surface.append(board);
     }
     seats.classList.add('table-players');
-    arrangeSurface(room,surface,brief,board,el);
+    if(!room.spectating||room.panel?.ring||room.panel?.race||room.panel?.mine||room.panel?.four||room.panel?.discs)arrangeSurface(room,surface,brief,board,el);
     sections.push(surface);
     if(!surface.dataset.seated)sections.push(seats);
   }else sections.push(brief,seats);
@@ -344,7 +338,7 @@ async function request(action, fields = {}, credentials = session) {
 
 function leaveRoom() {
   if (!room) return;
-  if (!room.practice && room.phase!=='lobby' && room.phase!=='end' && !confirm('지금 나가면 이번 게임이 종료되고 남은 친구들은 대기실로 돌아갑니다. 나갈까요?')) return;
+  if (!room.spectating && !room.practice && room.phase!=='lobby' && room.phase!=='end' && !confirm('지금 나가면 이번 게임이 종료되고 남은 친구들은 대기실로 돌아갑니다. 나갈까요?')) return;
   void act('leave',{fromPhase:room.phase,matchId:room.matchId});
 }
 function clearSeat() {
@@ -361,10 +355,11 @@ function clearSeat() {
 }
 function updateScreen(game) {
   const next=room?(room.phase==='lobby'?'waiting':'playing'):'home';
+  document.title=room?games[game].name+' · '+(next==='waiting'?'대기실':'게임 테이블'):'엄크크 동아리';
   if (screen===next) return;
   screen=next;document.body.dataset.screen=next;
   if(room) history.replaceState(null,'',(room.practice?'/?demo='+room.game:'/?room='+room.code)+'#'+next);
-  document.title=room?games[game].name+' · '+(next==='waiting'?'대기실':'게임 테이블'):'엄크크 동아리';
+
   $('rules').open=next==='home';
   window.scrollTo(0,0);
   if(next!=='playing'){clearTimeout(momentTimer);revealQueue=[];$('moment').replaceChildren();}
@@ -423,7 +418,7 @@ function accept(next) {
   if(sameRoom && old.phase==='lobby' && next.phase!=='lobby' && next.game!=='kraken'){
     revealQueue=[{title:'게임 시작!',caption:games[next.game].name}];showNextMoment();
   }
-  if(sameRoom && next.game==='kraken' && next.phase==='end' && old.phase!=='end'){
+  if(sameRoom && !next.spectating && next.game==='kraken' && next.phase==='end' && old.phase!=='end'){
     revealQueue=[];
     if(next.log.at(-1)?.kind==='noise')revealQueue.push({art:'attack',title:'크라켄 출현',caption:'크라켄이 깨어났습니다!',effect:'attack',duration:1350});
     revealQueue.push(resultMoment(next));showNextMoment();
@@ -447,7 +442,7 @@ function renderChat(){
   const ids=new Set(messages.map(m=>m.id));
   for(const item of [...list.children])if(!ids.has(item.dataset.id))item.remove();
   const existing=new Set([...list.children].map(item=>item.dataset.id));
-  const ownName=room?.players[room.me]?.name;
+  const ownName=(room?.viewerName??room?.players[room.me]?.name);
   for(const m of messages){
     if(existing.has(m.id))continue;
     const mine=m.name===ownName;
@@ -460,7 +455,7 @@ function renderChat(){
     sender.append(el('strong',m.name));if(mine)sender.append(el('small','나'));
     body.append(sender,el('p',m.text));line.append(avatar,body);list.append(line);
   }
-  if(follow||messages.at(-1)?.name===room?.players[room.me]?.name)list.scrollTop=list.scrollHeight;
+  if(follow||messages.at(-1)?.name===(room?.viewerName??room?.players[room.me]?.name))list.scrollTop=list.scrollHeight;
 }
 let composing=false;
 const chatInput=$('chat-text');

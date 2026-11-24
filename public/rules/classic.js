@@ -2,7 +2,10 @@ import {startAvalon,avalonPanel,avalonMove} from './avalon.js';
 import {startCoup,coupPanel,coupMove} from './coup.js';
 import {startCasino,casinoPanel,casinoMove} from './casino.js';
 import {startOthello,othelloPanel,othelloMove} from './othello.js';
-const games={othello:[startOthello,othelloPanel,othelloMove],avalon:[startAvalon,avalonPanel,avalonMove],coup:[startCoup,coupPanel,coupMove],dice:[startCasino,casinoPanel,casinoMove],auction:[startCasino,casinoPanel,casinoMove]};
+import {startQuoridor,quoridorPanel,quoridorMove} from './quoridor.js';
+import {startMine,minePanel,mineMove} from './saboteur.js';
+import {startConnect,connectPanel,connectMove} from './connect4.js';
+const games={quoridor:[startQuoridor,quoridorPanel,quoridorMove],saboteur:[startMine,minePanel,mineMove],connect4:[startConnect,connectPanel,connectMove],othello:[startOthello,othelloPanel,othelloMove],avalon:[startAvalon,avalonPanel,avalonMove],coup:[startCoup,coupPanel,coupMove],dice:[startCasino,casinoPanel,casinoMove],auction:[startCasino,casinoPanel,casinoMove]};
 export const classicGame=g=>Object.hasOwn(games,g);
 export function classicStart(s){s.classic=true;games[s.game][0](s);}
 export function classicView(s,i,code,revision){

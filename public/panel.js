@@ -1,3 +1,4 @@
+import {drawNewTable} from './new-tables.js';
 import {piece,portrait} from './club-art.js';
 import {drawRing} from './playing-surfaces.js';
 function handCards(el,title,hand,family){
@@ -12,11 +13,11 @@ function handCards(el,title,hand,family){
   if(!hand.length)cards.append(el('p','남은 카드 없음'));
   section.append(cards);return section;
 }
-function diceTray(el,dieFace,dice){
+function diceTray(el,dieFace,dice,roller){
   const tray=el('div',undefined,'dice-tray');
   for(const [title,count,rolled,klass] of [['개인 주사위',dice.own,dice.roll?.own,'personal'],['중립 주사위',dice.neutral,dice.roll?.white,'neutral']]){
     const group=el('section',undefined,'dice-group '+klass);
-    group.append(el('h3',title+' · '+count+'개'));
+    group.append(el('h3',(dice.roll?roller+' · ':'내 ')+title+' · '+(rolled?.length??count)+'개'));
     if(rolled?.length){const row=el('div',undefined,'rolled-dice');rolled.forEach(value=>row.append(dieFace(value)));group.append(row);}
     tray.append(group);
   }
@@ -37,6 +38,11 @@ function expedition(el,quest,round){
 }
 export function drawPanel(room,brief,board,{el,button,act,dieFace}){
   const p=room.panel,game=room.game;
+  if(room.spectating&&!(p.race||p.mine||p.four||p.ring||p.discs)){
+    brief.append(el('h2',p.title));p.notes.forEach(line=>brief.append(el('p',line)));
+    p.zones.forEach(([title,...lines])=>{const tile=el('article',undefined,'seat zone');tile.append(el('h3',title));lines.forEach(s=>tile.append(el('p',s)));board.append(tile);});return;
+  }
+  if(p.race||p.mine||p.four){drawNewTable(room,brief,board,{el,button,act});return;}
   if(game==='othello'){
     const d=p.discs,stage=el('div',undefined,'disc-stage'),scores=el('div',undefined,'disc-score');
     room.players.forEach((player,i)=>{
@@ -53,7 +59,7 @@ export function drawPanel(room,brief,board,{el,button,act,dieFace}){
       grid.append(cell);
     });
     stage.append(scores,grid);board.append(stage);
-    brief.append(el('h2',room.phase==='end'?p.title:'내 돌 · '+(room.me?'백':'흑')));
+    brief.append(el('h2',room.phase==='end'?p.title:room.spectating?'공개 게임판':'내 돌 · '+(room.me?'백':'흑')));
     if(d.skipped!==null)brief.append(el('p',room.players[d.skipped].name+' 님이 놓을 곳이 없어 차례를 넘겼어요.'));
     if(d.last!==null)brief.append(el('p','마지막 수 · '+'ABCDEFGH'[d.last%8]+(Math.floor(d.last/8)+1)+'에서 '+d.flipped.length+'개를 뒤집었어요.'));
     if(room.phase==='end'&&room.me===0)brief.append(button(room.practice?'다시 연습하기':'대기실로',()=>act('reset')));
@@ -62,7 +68,7 @@ export function drawPanel(room,brief,board,{el,button,act,dieFace}){
   if(game==='auction'&&p.ring){drawRing(room,brief,board,{el,button,act});return;}
   brief.append(el('h2',p.title));
   const notes=[...p.notes];
-  if(game==='dice'&&p.dice){brief.append(diceTray(el,dieFace,p.dice));notes.splice(0,p.dice.roll?4:2);}
+  if(game==='dice'&&p.dice){brief.append(diceTray(el,dieFace,p.dice,room.players[room.turn]?.name));notes.splice(0,p.dice.roll?4:2);}
   if(game==='auction'&&p.hand){brief.append(handCards(el,'내 행동 카드',p.hand,'bid'));notes.shift();}
   if(game==='coup'&&p.hand){brief.append(handCards(el,'내 영향력',p.hand,'coup'));notes.shift();}
   if(game==='avalon'&&p.quest){

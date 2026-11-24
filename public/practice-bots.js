@@ -1,3 +1,4 @@
+import {dropAt,lineAt} from './rules/connect4.js';
 const pick=items=>items[Math.floor(Math.random()*items.length)];
 const action=(name,fields={})=>({name,fields});
 function classic(room){
@@ -10,6 +11,39 @@ function classic(room){
   }
   let options=p.options;
   if(!options.length)return null;
+  if(room.game==='connect4'){
+    const cells=p.four.cells;
+    for(const stone of [room.me+1,2-room.me]){
+      const win=options.find(o=>lineAt(cells,dropAt(cells,Number(o.key)),stone).length);
+      if(win)return action('choose',{choice:win.key});
+    }
+  }
+  if(room.game==='quoridor'){
+    const moves=options.filter(o=>o.distance!==undefined),walls=options.filter(o=>o.distance===undefined);
+    if(walls.length&&(!moves.length||Math.random()<.1))options=walls;
+    else options=moves.filter(o=>o.distance===Math.min(...moves.map(m=>m.distance)));
+  }
+  if(room.game==='saboteur'){
+    const m=p.mine;
+    const score=o=>{
+      const [slot,type,a,b]=o.key.split(':'),c=m.hand[slot];
+      if(slot==='gold')return Number(type)*10;
+      if(type==='dig'){
+        const [x,y]=b.split(',').map(Number);
+        const target=m.goals.filter(g=>g.kind!=='돌'&&(!m.goals.some(v=>v.kind==='금')||g.kind==='금'));
+        const distance=Math.min(...target.map(g=>Math.abs(8-x)+Math.abs(Number(g.k.split(',')[1])-y)));
+        if(m.role==='방해꾼')return c[0]==='d'?65-distance:2;
+        return c[0]==='d'?0:65-distance+(Number(a)&2?1:0);
+      }
+      if(type==='tool'&&a===String(room.me)&&c[0]==='r')return 90;
+      if(type==='map'&&!m.goals[a].kind)return 63;
+      if(type==='fall'&&m.role==='방해꾼')return 55;
+      if(type==='tool'&&c[0]==='b'&&a!==String(room.me)&&m.role==='방해꾼')return 60;
+      if(type==='discard')return 15;
+      return 5;
+    };
+    const values=options.map(score),best=Math.max(...values);options=options.filter((_,i)=>values[i]===best);
+  }
   if(room.game==='othello'){
     const corners=[0,7,56,63],available=options.filter(o=>corners.includes(Number(o.key)));
     if(available.length)options=available;

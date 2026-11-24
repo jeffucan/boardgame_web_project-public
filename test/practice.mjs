@@ -3,7 +3,7 @@ import {practiceSession} from '../public/club-practice.js';
 import {automaticMove} from '../public/practice-bots.js';
 const memory=new Map();globalThis.sessionStorage={getItem:k=>memory.get(k),setItem:(k,v)=>memory.set(k,v),removeItem:k=>memory.delete(k)};
 let time=0;Date.now=()=>time;
-for(const game of ['othello','dice','auction','coup','avalon','dalmuti','splendor','werewolf']){
+for(const game of ['quoridor','saboteur','connect4','othello','dice','auction','coup','avalon','dalmuti','splendor','werewolf']){
  let longest=0;
  for(let j=0;j<30;j++){
   memory.clear();

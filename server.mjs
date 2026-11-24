@@ -4,6 +4,9 @@ import { Readable } from 'node:stream';
 import { handle } from './lib/handler.mjs';
 
 const files = {
+  '/waiting-room.js':['waiting-room.js','text/javascript; charset=utf-8'],
+  '/new-tables.js':['new-tables.js','text/javascript; charset=utf-8'],
+  '/new-tables.css':['new-tables.css','text/css; charset=utf-8'],
   '/othello.webp':['othello.webp','image/webp'],
   '/playing-surfaces.js':['playing-surfaces.js','text/javascript; charset=utf-8'],
   '/playing-surfaces.css':['playing-surfaces.css','text/css; charset=utf-8'],
@@ -47,7 +50,8 @@ for(const [family,count,start] of [['coup',5,0],['avalon',6,0],['wolf',5,0],['ra
     files['/'+path]=[path,'image/webp'];
   }
 }
-for(const module of ['random','table-utils','casino','avalon','coup','classic','strategy','othello']){
+for(const g of ['quoridor','saboteur','connect4'])files['/'+g+'.webp']=[g+'.webp','image/webp'];
+for(const module of ['quoridor','saboteur','connect4','random','table-utils','casino','avalon','coup','classic','strategy','othello']){
   files['/rules/'+module+'.js']=['rules/'+module+'.js','text/javascript; charset=utf-8'];
 }
 const port = Number(process.env.PORT || 3000);
