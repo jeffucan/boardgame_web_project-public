@@ -316,6 +316,14 @@ body[data-screen=home] { background: #f6f5f0; }
 .library-filters :is(input,select) { width:100%; min-width:0; }
 .library-results { display:flex; justify-content:space-between; align-items:center; color:#534a5a; }
 .library-results button { min-height:34px; padding:4px 10px; }
+#join-toggle { display:flex; width:100%; justify-content:space-between; align-items:center; margin-top:8px; color:#443750; background:#f4f0f7; border:1px solid #b8a9c4; }
+#join-toggle span { transition:transform .22s ease; }
+#join-toggle[aria-expanded=true] span { transform:rotate(180deg); }
+#join-panel { display:grid; grid-template-rows:0fr; opacity:0; transition:grid-template-rows .24s ease,opacity .2s ease; }
+#join-panel:not([inert]) { grid-template-rows:1fr; opacity:1; }
+#join-panel > div { min-height:0; overflow:hidden; }
+#join-panel label { margin-top:12px; }
+@media(prefers-reduced-motion:reduce){#join-panel,#join-toggle span{transition:none;}}
 .game-facts { display:flex; gap:24px; border-block:1px solid #ded9e2; padding:12px 0; margin:12px 0; }
 .game-facts dt { font-size:.8rem; color:#554c60; }
 .game-facts dd { margin:2px 0 0; font-weight:750; }

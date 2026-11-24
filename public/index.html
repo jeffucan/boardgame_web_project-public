@@ -94,11 +94,14 @@
         <label for="name">닉네임</label>
         <input id="name" required maxlength="16" placeholder="닉네임 입력" autocomplete="nickname">
         <button class="create" type="submit" value="create">방 만들기 <span aria-hidden="true">→</span></button>
-        <hr>
-        <label for="code">초대받은 방 코드</label>
-        <div class="join">
-          <input id="code" maxlength="6" placeholder="ABC234" autocomplete="off" autocapitalize="characters" spellcheck="false">
-          <button class="quiet" type="submit" value="join">입장</button>
+        <button id="join-toggle" type="button" aria-controls="join-panel" aria-expanded="false">방 참가하기 <span aria-hidden="true">⌄</span></button>
+        <div id="join-panel" inert>
+          <div><label for="code">초대받은 방 코드</label>
+            <div class="join">
+              <input id="code" maxlength="6" placeholder="ABC234" autocomplete="off" autocapitalize="characters" spellcheck="false">
+              <button id="join-submit" class="quiet" type="submit" value="join">입장</button>
+            </div>
+          </div>
         </div>
       </section>
     </form>

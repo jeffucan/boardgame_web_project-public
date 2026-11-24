@@ -553,13 +553,35 @@ $('entry').addEventListener('submit', event => {
   const code = $('code').value.trim().toUpperCase();
   const action = event.submitter?.value || (code ? 'join' : 'create');
   if(action==='create' && $('detail-game').hidden) return;
+  if(action==='join' && code.length!==6){
+    $('code').setCustomValidity('6자리 방 코드를 입력해 주세요.');
+    $('code').reportValidity();
+    $('code').setCustomValidity('');
+    return;
+  }
   void act(action, { name: $('name').value, code, game: selectedGame() });
 });
 
 for (const input of document.querySelectorAll('[name=game]')) input.addEventListener('change', render);
 $('rules-link').addEventListener('click', () => { $('rules').open = true; });
+function showJoin(open) {
+  $('join-panel').inert = !open;
+  $('join-toggle').setAttribute('aria-expanded',String(open));
+}
+$('join-toggle').addEventListener('click',()=>{
+  showJoin($('join-panel').inert);
+  if(!$('join-panel').inert) $('code').focus({preventScroll:true});
+});
+$('code').addEventListener('keydown',event=>{
+  if(event.key==='Enter' && !event.isComposing){
+    event.preventDefault();
+    $('entry').requestSubmit($('join-submit'));
+  }
+});
+if(invite) showJoin(true);
 $('join-link').addEventListener('click', event => {
   event.preventDefault();
+  showJoin(true);
   $('room-entry').scrollIntoView({ block: 'center' });
   ($('name').value.trim() ? $('code') : $('name')).focus({ preventScroll: true });
 });
