@@ -1,0 +1,12 @@
+{
+  "name": "midnight-relay",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node test/classic.mjs && node test/practice.mjs"
+  },
+  "engines": {
+    "node": "24.x"
+  }
+}

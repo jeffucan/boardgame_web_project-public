@@ -1,0 +1,110 @@
+/* Personal hand and the private look at the start of a round. */
+.own-rail>.seat{padding:8px 0 17px;}
+.own-rail>.seat header,.intro-fan{justify-content:center;}
+.ocean-table .own-rail .cards{display:flex;justify-content:center;flex-wrap:wrap;width:100%;max-width:none;gap:clamp(5px,1vw,12px);margin:12px auto 0;}
+.ocean-table .own-rail .card{flex:none;width:clamp(64px,8.6vw,104px);height:auto;max-height:none;aspect-ratio:.76;font-size:1rem;}
+.ocean-table .own-rail .card img+span{font-size:.86rem;}
+#kraken-intro{max-width:min(95vw,620px);}
+.intro-fan{flex-wrap:wrap;gap:7px;}
+.preview-card{flex:0 1 102px;max-width:105px;}
+#room[data-game=auction]{--cloth:#18483c;--edge:#ab925f;--wash:#ecf4e8;--solid:#275a45;}
+#room[data-game=dice]{--cloth:#713c32;--edge:#c9a776;--wash:#fff1d8;--solid:#904632;}
+#room[data-game=splendor]{--cloth:#244a4c;--edge:#b19666;--wash:#e6f4ea;--solid:#235a59;}
+#room[data-game=dalmuti]{--cloth:#624333;--edge:#baa16b;--wash:#faf0d6;--solid:#774937;}
+#room[data-game=werewolf]{--cloth:#263b50;--edge:#8d9eac;--wash:#e9eff6;--solid:#334f65;}
+#room[data-game=avalon]{--cloth:#3c3857;--edge:#ad9a6b;--wash:#f0ebf7;--solid:#51436b;}
+#room[data-game=coup]{--cloth:#553442;--edge:#b69b78;--wash:#faebeb;--solid:#743c52;}
+#room .edition-header{display:grid;grid-template-columns:clamp(66px,8vw,100px) minmax(0,1fr) auto;grid-template-rows:auto 1fr;align-items:center;column-gap:14px;row-gap:0;border-radius:15px;overflow:hidden;background:var(--cloth);color:#fff7e4;padding:0 14px 0 0;border:1px solid #0002;}
+.edition-art{width:100%;height:100%;min-height:82px;object-fit:cover;object-position:center;grid-area:1/1/3/2;}
+.edition-header .game-title{grid-area:1/2/2/3;margin:12px 0 0;color:#ffebbf;font-size:.86rem;}
+#room .edition-header h1{grid-area:2/2/3/3;margin:0 0 10px;align-self:start;line-height:1.2;font-size:clamp(1.45rem,3vw,2.15rem);}
+.edition-header h1 strong{color:white;}
+.edition-header>div{grid-area:1/3/3/4;justify-content:flex-end;}
+#room:has(.club-table)>.turn-banner{color:#24392e;background:var(--wash);border:1px solid var(--edge);}
+#room:has(.club-table)>.turn-banner.mine{background:#ffe6ad;color:#583913;}
+.club-table{border:5px solid var(--edge);background:var(--cloth);border-radius:20px;padding:clamp(10px,1.65vw,22px);box-shadow:inset 0 0 0 2px #fff4,0 3px 0 #352b2833;}
+#room .club-table .brief{margin:0;padding:clamp(14px,2vw,22px);border:1px solid #cfc6ad;border-radius:12px;background:#fffaf0;color:#292b25;}
+.club-table .brief h2{font-size:clamp(1.32rem,2.5vw,1.82rem);letter-spacing:-.04em;line-height:1.25;margin:0 0 12px;}
+.club-table h3{margin:0;font-size:1rem;line-height:1.35;}
+.club-table .brief>p{color:#43453d;line-height:1.55;margin:5px 0;}
+.club-table button:not(.quiet){background:var(--solid);color:white;}
+.club-table .brief>button{margin-right:6px;}
+#room .club-zones{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr));gap:9px;margin-top:14px;}
+.club-zones .seat{box-shadow:0 3px 0 #1015123b;border:1px solid #e0d0af;background:#fdf8ec;border-radius:10px;padding:12px;}
+.station header{display:flex;align-items:center;gap:8px;}
+.station .station-value{font-weight:800;color:var(--solid);}
+.station p{line-height:1.4;overflow-wrap:anywhere;}
+.station button{min-height:37px;font-size:.88rem;}
+.table-players{margin-top:12px;display:flex;gap:6px;flex-wrap:wrap;}
+.table-players .seat{padding:5px 9px;border-radius:9px;box-shadow:none;}
+.table-players .seat h3{font-size:.88rem;}
+.table-players .seat small{font-size:.76rem;}
+.table-players .seat-avatar{width:23px;height:23px;flex-basis:23px;font-size:.8rem;}
+.club-table .turn-actions{background:var(--wash);padding:9px;border-radius:8px;gap:8px;}
+.club-table .turn-actions label{min-width:0;flex:1 1 140px;}
+.club-table select{width:100%;font-size:1rem;}
+.club-table .session-journal{margin-top:12px;color:#45493e;font-size:.93rem;}
+.session-journal summary{cursor:pointer;font-weight:750;}
+.session-journal ol{max-height:170px;overflow:auto;padding-left:24px;}
+.court-row,.rank-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;}
+.ceremony-hand{padding:10px;background:var(--wash);border:1px solid #90866e55;border-radius:9px;margin-bottom:10px;}
+.ceremony-hand h3,.rank-hand h3{margin:0 0 8px;}
+.court-card,.rank-card{display:grid;align-content:start;justify-items:center;text-align:center;background:#fffaeb;color:#302d28;border:1px solid #a99a79;border-radius:9px;overflow:hidden;box-shadow:0 2px 0 #48392130;min-width:0;}
+.court-card{width:clamp(72px,13vw,112px);}
+.court-card img,.rank-card img{width:100%;aspect-ratio:1.18;object-fit:cover;display:block;}
+.court-card strong{padding:5px;font-size:.93rem;line-height:1.2;}
+.quest-track{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:0;margin:0 0 10px;list-style:none;}
+.quest-track li{display:grid;place-items:center;background:#eae4d7;border:1px solid #b6aa91;border-radius:10px;line-height:1.4;padding:6px 2px;}
+.quest-track .current{background:#51436b;color:white;box-shadow:inset 0 0 0 2px #dac283;}
+.quest-track .success{background:#c7e8cc;color:#12452c;}.quest-track .failure{background:#f4c8c4;color:#61221b;}
+.club-table .team-pick{background:var(--wash);border-color:#aba2b5;gap:6px;}
+.team-pick label{cursor:pointer;background:#fffaf3;border:1px solid #b9b3a5;border-radius:7px;padding:6px 9px;margin:0;}
+.team-pick label:has(:checked){border-color:var(--solid);box-shadow:inset 0 0 0 1px var(--solid);}
+.dice-tray{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;}
+.dice-group{flex:1 1 118px;padding:9px 12px;border-radius:8px;border:1px solid #c5b89b;background:#fff3d3;}
+.dice-group.neutral{background:white;}.dice-group.wallet{background:#eaf1df;}
+.dice-group h3{font-size:.91rem;}.wallet small{display:block;}
+.rolled-dice{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;}
+.dice-group.personal .die-face{background:#a94235;color:white;}
+.station header .die-face{flex:0 0 30px;width:30px;padding:4px;}
+.treasury{display:grid;gap:8px;margin:8px 0;}
+.treasury section{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.treasury h3{font-size:.9rem;min-width:102px;}
+.gem-tokens{display:flex;align-items:center;flex-wrap:wrap;gap:4px;}
+.gem-token{display:inline-flex;align-items:center;gap:4px;padding:2px 6px 2px 2px;border:1px solid #c8c5b4;border-radius:7px;background:#fffdf6;color:#262c2c;font-size:.8rem;}
+.gem-token img{width:23px;height:23px;border-radius:50%;object-fit:cover;}
+.gem-token b{font-size:.95rem;}
+.development-head{display:flex;justify-content:space-between;align-items:center;color:var(--solid);border-bottom:1px solid #c8c7b7;padding-bottom:5px;}
+.development-head img{width:35px;height:35px;border-radius:50%;}
+.development-head span{margin-right:auto;margin-left:5px;font-size:.85rem;font-weight:750;}
+.trick-pile{padding:12px;border:1px dashed #a9936e;display:flex;align-items:center;justify-content:center;gap:15px;background:#ebe3ce;border-radius:11px;}
+.rank-hand{margin:12px 0;}
+.rank-card{position:relative;width:76px;}
+.rank-card>b{position:absolute;left:3px;top:3px;padding:1px 4px;border-radius:4px;background:#fff5d8;color:#3e3023;font-size:.95rem;line-height:1.25;}
+.rank-card strong{font-size:.87rem;}.rank-card small{font-size:.77rem;}
+.wolf-identity{display:flex;align-items:center;gap:13px;border:1px solid #8495a4;background:#eaf0f2;border-radius:10px;padding:9px;margin-bottom:12px;}
+.wolf-identity img{width:76px;aspect-ratio:1;border-radius:7px;}
+.wolf-identity h3{font-size:1.45rem;}
+.wolf-night .wolf-identity{background:#253b4d;color:#fff6df;}
+#room[data-game=werewolf] .club-zones{grid-template-columns:repeat(3,minmax(0,1fr));}
+.village-card{text-align:center;min-height:82px;align-content:center!important;background:repeating-linear-gradient(45deg,#d7dee055 0 3px,transparent 3px 8px),#eff1ea!important;}
+.village-card img{width:76px;max-width:100%;justify-self:center;border-radius:7px;}
+.casino-picture{width:100%;height:88px;object-fit:cover;object-position:50% 52%;border-radius:7px;}
+@media(max-width:630px){
+ #room .edition-header{grid-template-columns:66px minmax(0,1fr);padding:0;row-gap:0;}
+ .edition-header>div{grid-area:3/1/4/3;padding:6px 8px;gap:5px;border-top:1px solid #ffffff33;}
+ #room .club-zones{grid-template-columns:repeat(2,minmax(0,1fr));}
+ .club-zones .seat{padding:8px;}
+ .preview-card{flex:0 0 calc((100% - 16px)/3);max-width:102px;}
+ .ocean-table .own-rail .card{width:clamp(64px,17vw,88px);}
+ .rank-row{gap:5px;}.rank-card{width:65px;}
+ .club-table .station h3{font-size:.93rem;}.station header{flex-wrap:wrap;}
+ .gem-token{font-size:.76rem;}.gem-token img{width:20px;height:20px;}
+ .table-players .seat-avatar{display:none;}
+ .casino-picture{height:72px;}
+}
+@media(max-width:375px){.own-rail .cards{row-gap:6px;}.treasury section{gap:4px;}.club-table .team-pick{padding:7px;}}
+
+.cover{aspect-ratio:1;object-fit:cover;filter:none;border-radius:8px;border:1px solid #4f422633;}
+.game-option:has(:checked){background:#f6efdd;box-shadow:inset 3px 0 #855d2e;}
+.game-option:hover{background:#f5f1e7;}

@@ -1,0 +1,115 @@
+import {piece,portrait} from './club-art.js';
+import {drawRing} from './playing-surfaces.js';
+function handCards(el,title,hand,family){
+  const section=el('section',undefined,'ceremony-hand');
+  section.append(el('h3',title));
+  const cards=el('div',undefined,'court-row');
+  for(const role of hand){
+    const card=el('div',undefined,'court-card');
+    const image=portrait(family,role);if(image)card.append(image);
+    card.append(el('strong',role));cards.append(card);
+  }
+  if(!hand.length)cards.append(el('p','남은 카드 없음'));
+  section.append(cards);return section;
+}
+function diceTray(el,dieFace,dice){
+  const tray=el('div',undefined,'dice-tray');
+  for(const [title,count,rolled,klass] of [['개인 주사위',dice.own,dice.roll?.own,'personal'],['중립 주사위',dice.neutral,dice.roll?.white,'neutral']]){
+    const group=el('section',undefined,'dice-group '+klass);
+    group.append(el('h3',title+' · '+count+'개'));
+    if(rolled?.length){const row=el('div',undefined,'rolled-dice');rolled.forEach(value=>row.append(dieFace(value)));group.append(row);}
+    tray.append(group);
+  }
+  const wallet=el('section',undefined,'dice-group wallet');
+  wallet.append(el('h3','내 상금'),el('strong','$'+dice.cash.toLocaleString('en-US')),el('small','지폐 '+dice.bills+'장'));
+  tray.append(wallet);return tray;
+}
+function expedition(el,quest,round){
+  const track=el('ol',undefined,'quest-track');track.setAttribute('aria-label','다섯 번의 원정');
+  quest.sizes.forEach((size,i)=>{
+    const done=quest.outcomes[i],active=done===undefined&&round===i+1;
+    const step=el('li',undefined,done===true?'success':done===false?'failure':active?'current':'');
+    step.append(el('small',(i+1)+'차'),el('strong',done===true?'성공':done===false?'실패':size+'명'));
+    if(active)step.setAttribute('aria-current','step');
+    track.append(step);
+  });
+  return track;
+}
+export function drawPanel(room,brief,board,{el,button,act,dieFace}){
+  const p=room.panel,game=room.game;
+  if(game==='othello'){
+    const d=p.discs,stage=el('div',undefined,'disc-stage'),scores=el('div',undefined,'disc-score');
+    room.players.forEach((player,i)=>{
+      const tag=el('div');tag.append(el('i',undefined,i?'white-stone':'black-stone'),el('span',player.name+' · '+(i?'백':'흑')),el('b',String(d.counts[i])));scores.append(tag);
+    });
+    const grid=el('div',undefined,'disc-grid'),moves=new Set(p.options.map(o=>o.key));
+    grid.setAttribute('aria-label','오델로 게임판');
+    d.board.forEach((value,k)=>{
+      const coord='ABCDEFGH'[k%8]+(Math.floor(k/8)+1),legal=moves.has(String(k));
+      const cell=button('',()=>act('choose',{choice:String(k),matchId:room.matchId}),'disc-square');cell.disabled ||= !legal;
+      cell.setAttribute('aria-label',coord+' · '+(legal?'돌 놓기':value===1?'흑돌':value===2?'백돌':'빈칸'));
+      if(value){const disc=el('i',undefined,value===1?'black-stone':'white-stone');if(d.flipped.includes(k))disc.classList.add('flip');cell.append(disc);}
+      if(d.last===k)cell.classList.add('last-stone');
+      grid.append(cell);
+    });
+    stage.append(scores,grid);board.append(stage);
+    brief.append(el('h2',room.phase==='end'?p.title:'내 돌 · '+(room.me?'백':'흑')));
+    if(d.skipped!==null)brief.append(el('p',room.players[d.skipped].name+' 님이 놓을 곳이 없어 차례를 넘겼어요.'));
+    if(d.last!==null)brief.append(el('p','마지막 수 · '+'ABCDEFGH'[d.last%8]+(Math.floor(d.last/8)+1)+'에서 '+d.flipped.length+'개를 뒤집었어요.'));
+    if(room.phase==='end'&&room.me===0)brief.append(button(room.practice?'다시 연습하기':'대기실로',()=>act('reset')));
+    return;
+  }
+  if(game==='auction'&&p.ring){drawRing(room,brief,board,{el,button,act});return;}
+  brief.append(el('h2',p.title));
+  const notes=[...p.notes];
+  if(game==='dice'&&p.dice){brief.append(diceTray(el,dieFace,p.dice));notes.splice(0,p.dice.roll?4:2);}
+  if(game==='auction'&&p.hand){brief.append(handCards(el,'내 행동 카드',p.hand,'bid'));notes.shift();}
+  if(game==='coup'&&p.hand){brief.append(handCards(el,'내 영향력',p.hand,'coup'));notes.shift();}
+  if(game==='avalon'&&p.quest){
+    brief.append(expedition(el,p.quest,room.round),handCards(el,'내 역할 · '+p.quest.side+'의 진영',[p.quest.role],'avalon'));notes.shift();
+  }
+  for(const note of notes)brief.append(el('p',note));
+  const choose=(choice,data={})=>act('choose',{choice,matchId:room.matchId,ballot:room.ballot,...data});
+  if(p.pick){
+    const group=el('fieldset',undefined,'team-pick');group.append(el('legend','원정대원 '+p.pick.count+'명 선택'));
+    for(const j of p.pick.players){
+      const label=el('label');const box=el('input');box.type='checkbox';box.value=j;
+      label.append(box,el('span',room.players[j].name));group.append(label);
+    }
+    const submit=button('원정대 제안',()=>choose('team',{team:[...group.querySelectorAll('input:checked')].map(x=>Number(x.value))}));
+    submit.disabled=true;
+    group.addEventListener('change',()=>{submit.disabled=group.querySelectorAll('input:checked').length!==p.pick.count;});
+    group.append(submit);brief.append(group);
+  }
+  const atTable=game==='dice'&&p.dice?.roll||game==='auction'&&p.placement;
+  if(!atTable){
+    if(p.options.length<=6){for(const o of p.options)brief.append(button(o.label,()=>choose(o.key)));}
+    else{
+      const row=el('div',undefined,'turn-actions'),label=el('label','행동 선택'),select=el('select');
+      select.dataset.choice=p.title;
+      for(const o of p.options){const item=el('option',o.label);item.value=o.key;select.append(item);}
+      label.append(select);row.append(label,button('확정',()=>choose(select.value)));brief.append(row);
+    }
+  }
+  for(const [index,[title,...rows]] of p.zones.entries()){
+    const section=el('article',undefined,'seat zone station');
+    if(game==='dice')section.append(piece('casino',index+1,'casino-picture'));
+    const head=el('header');if(game==='dice')head.append(dieFace(index+1));head.append(el('h3',title));section.append(head);
+    rows.forEach((text,i)=>section.append(el('p',text,i===0?'station-value':'')));
+    if(atTable){
+      const options=p.options.filter(o=>game==='dice'?o.key===String(index+1):o.key.split('-')[0]===String(index));
+      for(const o of options){
+        const label=game==='dice'?'여기에 배치':o.key.includes('-')?o.label.split(' · ').at(-1):'칩 놓기';
+        const control=button(label,()=>choose(o.key));control.setAttribute('aria-label',o.label);section.append(control);
+      }
+    }
+    board.append(section);
+  }
+  if(p.journal?.length){
+    const record=el('details',undefined,'session-journal');
+    record.append(el('summary','진행 기록 · '+p.journal.length+'건'));
+    const list=el('ol');for(const text of [...p.journal].reverse())list.append(el('li',text));
+    record.append(list);brief.append(record);
+  }
+  if(room.phase==='end'&&room.me===0)brief.append(button(room.practice?'다시 연습하기':'대기실로',()=>act('reset')));
+}
