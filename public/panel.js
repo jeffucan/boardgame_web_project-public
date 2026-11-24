@@ -13,8 +13,24 @@ function handCards(el,title,hand,family){
   if(!hand.length)cards.append(el('p','남은 카드 없음'));
   section.append(cards);return section;
 }
-function diceTray(el,dieFace,dice,roller){
+const seatColors=['#a7394d','#2b65a3','#14705e','#774aa2','#98620e'];
+function casinoDice(el, dieFace, face, count, owner, color) {
+  const group = el('span', undefined, 'casino-dice');
+  group.title = owner + ' · ' + face + '눈 ' + count + '개';
+  group.setAttribute('role', 'img');
+  group.setAttribute('aria-label', group.title);
+  group.style.setProperty('--die-color', color ?? '#fff');
+  group.style.setProperty('--pip-color', color ? '#fff' : '#27344c');
+  for (let i = 0; i < count; i++) {
+    const die = dieFace(face);
+    die.setAttribute('aria-hidden', 'true');
+    group.append(die);
+  }
+  return group;
+}
+function diceTray(el,dieFace,dice,roller,turn){
   const tray=el('div',undefined,'dice-tray');
+  tray.style.setProperty('--player-die',seatColors[turn]);
   for(const [title,count,rolled,klass] of [['개인 주사위',dice.own,dice.roll?.own,'personal'],['중립 주사위',dice.neutral,dice.roll?.white,'neutral']]){
     const group=el('section',undefined,'dice-group '+klass);
     group.append(el('h3',(dice.roll?roller+' · ':'내 ')+title+' · '+(rolled?.length??count)+'개'));
@@ -38,7 +54,7 @@ function expedition(el,quest,round){
 }
 export function drawPanel(room,brief,board,{el,button,act,dieFace}){
   const p=room.panel,game=room.game;
-  if(room.spectating&&!(p.race||p.mine||p.four||p.ring||p.discs)){
+  if(room.spectating&&game!=='dice'&&!(p.race||p.mine||p.four||p.ring||p.discs)){
     brief.append(el('h2',p.title));p.notes.forEach(line=>brief.append(el('p',line)));
     p.zones.forEach(([title,...lines])=>{const tile=el('article',undefined,'seat zone');tile.append(el('h3',title));lines.forEach(s=>tile.append(el('p',s)));board.append(tile);});return;
   }
@@ -68,7 +84,7 @@ export function drawPanel(room,brief,board,{el,button,act,dieFace}){
   if(game==='auction'&&p.ring){drawRing(room,brief,board,{el,button,act});return;}
   brief.append(el('h2',p.title));
   const notes=[...p.notes];
-  if(game==='dice'&&p.dice){brief.append(diceTray(el,dieFace,p.dice,room.players[room.turn]?.name));notes.splice(0,p.dice.roll?4:2);}
+  if(game==='dice'&&p.dice){brief.append(diceTray(el,dieFace,p.dice,room.players[room.turn]?.name,room.turn));notes.splice(0,p.dice.roll?4:2);}
   if(game==='auction'&&p.hand){brief.append(handCards(el,'내 행동 카드',p.hand,'bid'));notes.shift();}
   if(game==='coup'&&p.hand){brief.append(handCards(el,'내 영향력',p.hand,'coup'));notes.shift();}
   if(game==='avalon'&&p.quest){
@@ -99,14 +115,50 @@ export function drawPanel(room,brief,board,{el,button,act,dieFace}){
   }
   for(const [index,[title,...rows]] of p.zones.entries()){
     const section=el('article',undefined,'seat zone station');
-    if(game==='dice')section.append(piece('casino',index+1,'casino-picture'));
-    const head=el('header');if(game==='dice')head.append(dieFace(index+1));head.append(el('h3',title));section.append(head);
-    rows.forEach((text,i)=>section.append(el('p',text,i===0?'station-value':'')));
+    const head=el('header');
+    if(game==='dice'){
+      head.append(piece('casino',index+1,'casino-picture'),dieFace(index+1));
+    }
+    head.append(el('h3',title));section.append(head);
+    if(game==='dice'){
+      const stakes=el('div',undefined,'casino-stakes');stakes.setAttribute('aria-label','판돈');
+      for(const bill of rows[0].split(' + ')){
+        if(bill){
+          const note=el('strong',bill);
+          note.dataset.value=bill.replace(/[^0-9]/g,'');
+          stakes.append(note);
+        }
+      }
+      if(!stakes.children.length)stakes.append(el('span','남은 판돈 없음'));
+      const placed=el('div',undefined,'casino-occupancy');
+      const counts=p.casinoBoard?.[index];
+      if(counts?.some(Boolean)){
+        counts.forEach((count,seat)=>{
+          if(!count)return;
+          const player = room.players[seat];
+          placed.append(casinoDice(el, dieFace, index + 1, count, player?.name ?? '중립', player && seatColors[seat]));
+        });
+      }else placed.textContent=rows[1];
+      section.append(stakes,placed);
+    }else{
+      rows.forEach((text,i)=>section.append(el('p',text,i===0?'station-value':'')));
+    }
     if(atTable){
       const options=p.options.filter(o=>game==='dice'?o.key===String(index+1):o.key.split('-')[0]===String(index));
       for(const o of options){
-        const label=game==='dice'?'여기에 배치':o.key.includes('-')?o.label.split(' · ').at(-1):'칩 놓기';
-        const control=button(label,()=>choose(o.key));control.setAttribute('aria-label',o.label);section.append(control);
+        const label=game==='dice'?'배치':o.key.includes('-')?o.label.split(' · ').at(-1):'칩 놓기';
+        const control=button(label,()=>choose(o.key));
+        control.setAttribute('aria-label',o.label);
+        if(game==='dice'){
+          const roll=p.dice.roll, face=index+1;
+          const own=roll.own.filter(value=>value===face).length;
+          const white=roll.white.filter(value=>value===face).length;
+          control.classList.add('place-dice');
+          if(white) control.prepend(casinoDice(el,dieFace,face,white,'중립'));
+          if(own) control.prepend(casinoDice(el,dieFace,face,own,'내 주사위',seatColors[room.me]));
+          control.setAttribute('aria-label',title+' · 내 '+own+'개 · 중립 '+white+'개 배치');
+        }
+        section.append(control);
       }
     }
     board.append(section);

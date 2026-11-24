@@ -149,9 +149,10 @@ export function arrangeSurface(room,surface,brief,board,el){
     if(tray){
       pad.append(brief.querySelector('h2'),tray);
       const roll=brief.querySelector('button');if(roll&&room.panel.options.some(o=>o.key==='roll'))pad.append(roll);
-      board.insertBefore(pad,board.children[3]);
+      surface.prepend(pad);
     }
-    surface.prepend(board);if(!brief.childElementCount)brief.hidden=true;return;
+    if(tray)pad.after(board);else surface.prepend(board);
+    if(!brief.childElementCount)brief.hidden=true;return;
   }
   const center=el('div'),p=room.panel,t=room.table;
   let scene;

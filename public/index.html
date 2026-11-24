@@ -11,12 +11,20 @@
   <link rel="stylesheet" href="/club-tables.css">
   <link rel="stylesheet" href="/playing-surfaces.css">
   <link rel="stylesheet" href="/new-tables.css">
+  <link rel="stylesheet" href="/room-design.css">
   <script type="module" src="/app.js"></script>
 </head>
-<body>
+<body data-gate="intro">
+<section id="welcome" aria-label="엄크크 동아리 입장">
+  <div class="die-stage"><a id="welcome-die" href="#nickname-step" aria-label="닉네임 입력으로 이동"><span class="club-cube" aria-hidden="true"></span></a></div>
+  <form id="nickname-step">
+    <label for="welcome-name">닉네임을 알려주세요</label>
+    <div><input id="welcome-name" autocomplete="nickname" maxlength="16" required placeholder="닉네임"><button>입장하기</button></div>
+  </form>
+</section>
 <main>
   <header class="mast">
-    <a class="brand" href="/" aria-label="엄크크 동아리 홈"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>엄크크 동아리</a>
+    <a class="brand" href="/" aria-label="엄크크 동아리 홈"><span class="club-cube" aria-hidden="true"></span>엄크크 동아리</a>
     <nav aria-label="주 메뉴">
       <a href="#rules" id="rules-link">플레이 방법</a>
       <a href="#room-entry" id="join-link" class="nav-join">코드로 입장 <span aria-hidden="true">↗</span></a>
@@ -26,7 +34,15 @@
   <p id="status" role="status" hidden></p>
 
   <section id="landing" aria-label="게임 선택과 방 입장">
-    <div class="library-heading"><h1>게임 목록</h1></div>
+    <div class="library-heading"><h1 tabindex="-1">게임 고르기</h1>
+      <div id="genres" role="group" aria-label="게임 장르"></div>
+      <div class="library-filters">
+        <label>게임 검색<input id="game-search" type="search" placeholder="게임 이름" autocomplete="off"></label>
+        <label>난이도<select id="difficulty-filter"><option value="">모든 난이도</option><option>쉬움</option><option>보통</option><option>어려움</option></select></label>
+        <label>인원수<select id="players-filter"><option value="">모든 인원</option></select></label>
+        <label>예상 시간<select id="minutes-filter"><option value="">모든 시간</option><option value="10">10분 이하</option><option value="15">15분 이하</option><option value="20">20분 이하</option><option value="30">30분 이하</option><option value="45">45분 이하</option></select></label>
+      </div>
+      <div class="library-results"><span id="result-count" role="status"></span><button id="clear-filters" type="button" class="quiet">필터 초기화</button></div></div>
     <form id="entry" class="setup">
       <fieldset id="game-picker" class="game-picker">
         <legend class="sr-only">게임 선택</legend>
@@ -68,11 +84,13 @@
 <label class="game-option connect4"><input type="radio" name="game" value="connect4"><img class="cover" src="/connect4.webp" alt="" width="400" height="400" loading="lazy"><span class="game-check" aria-hidden="true"></span><span class="game-copy"><span class="game-meta">2인 · 연결 전략</span><strong>커넥트 포</strong><span class="tile-desc">한 열을 골라 네 개의 말을 이으세요.</span></span></label>
 <label class="game-option othello"><input type="radio" name="game" value="othello"><img class="cover" src="/othello.webp" alt="" width="400" height="400" loading="lazy"><span class="game-check" aria-hidden="true"></span><span class="game-copy"><span class="game-meta">2인 · 영역 전략</span><strong>오델로</strong><span class="tile-desc">한 수로 여러 줄의 돌을 뒤집어요.</span></span></label>
         </div>
+        <button id="more-games" type="button" class="quiet">게임 더 보기</button>
       </fieldset>
       <section class="panel entry" id="room-entry" aria-labelledby="entry-title">
-        <h2 id="entry-title">노터치 크라켄</h2>
+        <div id="detail-game"><h2 id="entry-title">노터치 크라켄</h2>
         <p id="game-intro">누구의 말을 믿고 상자를 열까요? 보물을 찾으려는 시민팀과 크라켄을 노리는 마피아팀의 심리전입니다.</p>
-        <a id="practice-link" href="/?demo=kraken" target="_blank" rel="noopener">혼자 연습하기 ↗</a>
+        <dl class="game-facts"><div><dt>난이도</dt><dd id="difficulty-value"></dd></div><div><dt>예상 시간</dt><dd id="duration-value"></dd></div></dl>
+        <a id="practice-link" href="/?demo=kraken" target="_blank" rel="noopener">혼자 연습하기 ↗</a></div>
         <label for="name">닉네임</label>
         <input id="name" required maxlength="16" placeholder="닉네임 입력" autocomplete="nickname">
         <button class="create" type="submit" value="create">방 만들기 <span aria-hidden="true">→</span></button>
@@ -96,7 +114,7 @@
   </div>
   <dialog id="kraken-intro" aria-labelledby="kraken-intro-title"></dialog>
   <div id="moment" role="status" aria-live="polite"></div>
-  <details id="rules" class="rules" open>
+  <details id="rules" class="rules">
     <summary>모임판 플레이 방법 <span id="rules-game">노터치 크라켄</span></summary>
     <section class="rule-sheet" data-rules="kraken">
       <h2>크라켄을 깨우기 전에 보물 상자를 모두 찾으세요.</h2>

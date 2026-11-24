@@ -2,18 +2,18 @@
 
 친구들과 초대 링크나 6자리 방 코드로 모이는 온라인 게임 사이트입니다. 방을 만들 때 게임을 고릅니다.
 
-[게임 로비 열기](https://midnight-relay.vercel.app/)
+[게임 로비 열기](https://umkk.vercel.app/)
 
 ## 집에서 이어서 수정하기
 
-1. GitHub에 `jeffucan` 계정으로 로그인한 뒤 이 비공개 저장소를 엽니다. GitHub Desktop에서는 **File → Clone repository**에서 `jeffucan/midnight-relay`를 선택합니다. 터미널에서는 `git clone https://github.com/jeffucan/midnight-relay.git`을 실행합니다.
-2. 내려받은 `midnight-relay` 폴더를 원하는 편집기에서 엽니다. Node.js 24에서 `npm start`를 실행하고 [내 컴퓨터의 게임 로비](http://localhost:3000)를 엽니다. 로컬 연습과 방 테스트는 별도 서비스 계정 없이 할 수 있습니다.
+1. GitHub에 `jeffucan` 계정으로 로그인한 뒤 이 비공개 저장소를 엽니다. GitHub Desktop에서는 **File → Clone repository**에서 `jeffucan/boardgame_web_project`를 선택합니다. 터미널에서는 `git clone https://github.com/jeffucan/boardgame_web_project.git`을 실행합니다.
+2. 내려받은 `boardgame_web_project` 폴더를 원하는 편집기에서 엽니다. Node.js 24에서 `npm start`를 실행하고 [내 컴퓨터의 게임 로비](http://localhost:3000)를 엽니다. 로컬 연습과 방 테스트는 별도 서비스 계정 없이 할 수 있습니다.
 3. 게임 화면과 디자인은 `public/`, 게임 규칙은 `public/rules/`와 `lib/`, 방 요청을 처리하는 코드는 `api/`와 `lib/handler.mjs`에 있습니다. `npm test`로 규칙과 연습방을 점검합니다.
 4. 수정 사항을 커밋한 뒤 GitHub Desktop의 **Push origin** 또는 `git push`로 올립니다. 다른 컴퓨터에서 다시 시작할 때는 **Pull origin** 또는 `git pull`로 최신 버전을 받습니다.
 
 ### 기존 게임 주소에 수정본 배포
 
-현재 게임은 Vercel의 `midnight-relay` 프로젝트에서 서비스합니다. 새 컴퓨터에서 처음 배포할 때는 저장소 폴더에서 `npx vercel login`, `npx vercel link`를 차례로 실행하고 **기존 midnight-relay 프로젝트**를 선택합니다. 이후 `npx vercel deploy --prod`로 같은 게임 주소에 반영할 수 있습니다. 서비스용 데이터베이스 설정은 기존 Vercel 프로젝트에 보관합니다.
+현재 게임은 Vercel의 `boardgame_web_project` 프로젝트에서 서비스합니다. 새 컴퓨터에서 처음 배포할 때는 저장소 폴더에서 `npx vercel login`, `npx vercel link`를 차례로 실행하고 **기존 boardgame_web_project 프로젝트**를 선택합니다. 이후 `npx vercel deploy --prod`로 같은 게임 주소에 반영할 수 있습니다. 서비스용 데이터베이스 설정은 기존 Vercel 프로젝트에 보관합니다.
 
 | 게임 | 인원 | 한 줄 규칙 |
 | --- | --- | --- |

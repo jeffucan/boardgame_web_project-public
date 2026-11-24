@@ -68,6 +68,7 @@ export function casinoPanel(s,i){
   const t=s.table,me=s.turn===i&&s.phase==='play';
   const p=panel(s.round+' / 4라운드 · '+t.stage);
   if(s.game==='dice'){
+    p.casinoBoard=t.board;
     p.dice={own:t.own[i],neutral:t.white[i],cash:t.scores[i],bills:t.bills[i],roll:t.roll};
     p.notes.push('내 주사위 '+t.own[i]+'개 · 중립 주사위 '+t.white[i]+'개','내 상금 '+dollars(t.scores[i])+' · 지폐 '+t.bills[i]+'장');
     if(t.roll){

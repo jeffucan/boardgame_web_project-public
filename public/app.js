@@ -6,18 +6,18 @@ import { drawStrategy } from './strategy.js';
 const $ = id => document.getElementById(id);
 const labels = { signal: '보물 상자', noise: '크라켄', empty: '빈 상자', crew: '시민팀', shadow: '마피아팀' };
 const games = {
-  quoridor:{name:'쿼리도',min:2,max:4,intro:'말을 옮길까요, 울타리를 놓을까요? 맞은편에 먼저 도착하세요.'},
-  saboteur:{name:'사보타지',min:3,max:10,intro:'누가 통로를 막고 있을까요? 도구를 지키고 금광의 위치를 추리하세요.'},
-  connect4:{name:'커넥트 포',min:2,max:2,intro:'일곱 열 중 하나에 말을 떨어뜨려 네 개를 먼저 이으세요.'},
-  othello:{name:'오델로',min:2,max:2,intro:'흑돌과 백돌로 서로의 돌을 뒤집으세요. 마지막에 더 많은 돌이 내 색이면 이겨요.'},
-  avalon:{name:'레지스탕스 아발론',min:5,max:10,intro:'누구와 원정을 떠날까요? 원정대에 찬반을 던지고 멀린의 정체를 지키세요.'},
-  coup:{name:'레지스탕스 쿠',min:2,max:6,intro:'내게 없는 역할도 주장할 수 있어요. 상대의 말을 믿거나 도전해서 마지막 영향력을 지키세요.'},
-  werewolf: { name: '한밤의 늑대인간', min: 3, intro: '한 번의 밤이 지나면 내 역할도 바뀔 수 있어요. 친구들의 말을 맞춰 보고 늑대를 지목하세요.', strategy: true },
-  dalmuti: { name: '달무티', min: 4, intro: '같은 숫자를 몇 장씩 묶어 낼까요? 높은 패를 아껴 쓰면서 가장 먼저 손을 비우세요.', strategy: true },
-  splendor: { name: '스플렌더', min: 2, intro: '보석을 모아 개발 카드를 사고, 영구 할인을 쌓아 먼저 15점에 도전하세요.', strategy: true },
-  kraken: { intro: '누구의 말을 믿고 상자를 열까요? 보물을 찾으려는 시민팀과 크라켄을 노리는 마피아팀의 심리전입니다.', name: '노터치 크라켄', min: 4 },
-  auction: { intro: '칩을 쌓고 덫을 숨기세요. 네 라운드 동안 카지노 테이블에서 가장 많은 판돈을 챙기면 이깁니다.', name: '바방크', min: 3 },
-  dice: { intro: '주사위를 굴려 여섯 카지노의 지폐를 노리세요. 중립 주사위도 순위와 동률 판정에 참여합니다.', name: '라스베가스', min: 2 },
+  quoridor:{difficulty:'보통',minutes:20,name:'쿼리도',min:2,max:4,intro:'말을 옮길까요, 울타리를 놓을까요? 맞은편에 먼저 도착하세요.'},
+  saboteur:{difficulty:'보통',minutes:30,name:'사보타지',min:3,max:10,intro:'누가 통로를 막고 있을까요? 도구를 지키고 금광의 위치를 추리하세요.'},
+  connect4:{difficulty:'쉬움',minutes:10,name:'커넥트 포',min:2,max:2,intro:'일곱 열 중 하나에 말을 떨어뜨려 네 개를 먼저 이으세요.'},
+  othello:{difficulty:'보통',minutes:20,name:'오델로',min:2,max:2,intro:'흑돌과 백돌로 서로의 돌을 뒤집으세요. 마지막에 더 많은 돌이 내 색이면 이겨요.'},
+  avalon:{difficulty:'어려움',minutes:40,name:'레지스탕스 아발론',min:5,max:10,intro:'누구와 원정을 떠날까요? 원정대에 찬반을 던지고 멀린의 정체를 지키세요.'},
+  coup:{difficulty:'보통',minutes:15,name:'레지스탕스 쿠',min:2,max:6,intro:'내게 없는 역할도 주장할 수 있어요. 상대의 말을 믿거나 도전해서 마지막 영향력을 지키세요.'},
+  werewolf: {difficulty:'보통',minutes:10,max:8, name: '한밤의 늑대인간', min: 3, intro: '한 번의 밤이 지나면 내 역할도 바뀔 수 있어요. 친구들의 말을 맞춰 보고 늑대를 지목하세요.', strategy: true },
+  dalmuti: {difficulty:'쉬움',minutes:15,max:8, name: '달무티', min: 4, intro: '같은 숫자를 몇 장씩 묶어 낼까요? 높은 패를 아껴 쓰면서 가장 먼저 손을 비우세요.', strategy: true },
+  splendor: {difficulty:'보통',minutes:30,max:4, name: '스플렌더', min: 2, intro: '보석을 모아 개발 카드를 사고, 영구 할인을 쌓아 먼저 15점에 도전하세요.', strategy: true },
+  kraken: {difficulty:'쉬움',minutes:15,max:8, intro: '누구의 말을 믿고 상자를 열까요? 보물을 찾으려는 시민팀과 크라켄을 노리는 마피아팀의 심리전입니다.', name: '노터치 크라켄', min: 4 },
+  auction: {difficulty:'보통',minutes:30,max:6, intro: '칩을 쌓고 덫을 숨기세요. 네 라운드 동안 카지노 테이블에서 가장 많은 판돈을 챙기면 이깁니다.', name: '바방크', min: 3 },
+  dice: {difficulty:'쉬움',minutes:25,max:5, intro: '주사위를 굴려 여섯 카지노의 지폐를 노리세요. 중립 주사위도 순위와 동률 판정에 참여합니다.', name: '라스베가스', min: 2 },
 };
 const selectedGame = () => document.querySelector('[name=game]:checked').value;
 let bidDraft = '';
@@ -178,9 +178,11 @@ function render() {
   const focusBid = document.activeElement?.id === 'bid-amount';
   const notice = $('status');
   if (room && notice.parentElement === $('room-entry')) document.querySelector('.mast').after(notice);
-  if (!room && notice.parentElement !== $('room-entry')) $('entry-title').after(notice);
+  if (!room && notice.parentElement !== $('room-entry')) $('room-entry').prepend(notice);
   $('entry-title').textContent = games[game].name;
   $('game-intro').textContent = games[game].intro;
+  $('difficulty-value').textContent = games[game].difficulty;
+  $('duration-value').textContent = '약 ' + games[game].minutes + '분';
   $('rules-game').textContent = games[game].name;
   $('practice-link').href='/?demo='+game;
   $('practice-link').setAttribute('aria-label',games[game].name+' 혼자 연습하기');
@@ -292,7 +294,7 @@ function render() {
       surface.append(board);
     }
     seats.classList.add('table-players');
-    if(!room.spectating||room.panel?.ring||room.panel?.race||room.panel?.mine||room.panel?.four||room.panel?.discs)arrangeSurface(room,surface,brief,board,el);
+    if(!room.spectating||game==='dice'||room.panel?.ring||room.panel?.race||room.panel?.mine||room.panel?.four||room.panel?.discs)arrangeSurface(room,surface,brief,board,el);
     sections.push(surface);
     if(!surface.dataset.seated)sections.push(seats);
   }else sections.push(brief,seats);
@@ -358,9 +360,11 @@ function updateScreen(game) {
   document.title=room?games[game].name+' · '+(next==='waiting'?'대기실':'게임 테이블'):'엄크크 동아리';
   if (screen===next) return;
   screen=next;document.body.dataset.screen=next;
+  if(room) document.body.dataset.gate='inside';
   if(room) history.replaceState(null,'',(room.practice?'/?demo='+room.game:'/?room='+room.code)+'#'+next);
 
-  $('rules').open=next==='home';
+  $('rules').hidden = $('rules-link').hidden = next==='home' && $('detail-game').hidden;
+  $('rules').open=false;
   window.scrollTo(0,0);
   if(next!=='playing'){clearTimeout(momentTimer);revealQueue=[];$('moment').replaceChildren();}
 }
@@ -548,6 +552,7 @@ $('entry').addEventListener('submit', event => {
   event.preventDefault();
   const code = $('code').value.trim().toUpperCase();
   const action = event.submitter?.value || (code ? 'join' : 'create');
+  if(action==='create' && $('detail-game').hidden) return;
   void act(action, { name: $('name').value, code, game: selectedGame() });
 });
 
@@ -557,6 +562,101 @@ $('join-link').addEventListener('click', event => {
   event.preventDefault();
   $('room-entry').scrollIntoView({ block: 'center' });
   ($('name').value.trim() ? $('code') : $('name')).focus({ preventScroll: true });
+});
+const shelves = [
+  ['주사위·베팅', ['dice','auction']],
+  ['추리·블러핑', ['kraken','werewolf','avalon','coup','saboteur']],
+  ['전략·카드', ['splendor','dalmuti','quoridor','connect4','othello']]
+];
+let activeGenre=null;
+let visibleLimit=6;
+const cards=[...document.querySelectorAll('.game-option')];
+const normalizedName = text => text.normalize('NFC').replace(/\s+/g,'').toLocaleLowerCase();
+function filterLibrary() {
+  const query=normalizedName($('game-search').value);
+  const difficulty=$('difficulty-filter').value;
+  const count=Number($('players-filter').value);
+  const budget=Number($('minutes-filter').value);
+  const visible=[];
+  let matches=0;
+  for(const card of cards){
+    const input=card.querySelector('input');
+    const id=input.value, game=games[id];
+    const fits=(!activeGenre || activeGenre.includes(id))
+      && normalizedName(game.name).includes(query)
+      && (!difficulty || game.difficulty===difficulty)
+      && (!count || (count>=game.min && count<=game.max && !(id==='quoridor' && count===3)))
+      && (!budget || game.minutes<=budget);
+    if(fits) matches++;
+    card.hidden=!fits || matches>visibleLimit;
+    if(!card.hidden) visible.push(input);
+  }
+  if(visible.length && !visible.some(input=>input.checked)) visible[0].checked=true;
+  $('result-count').textContent=matches?'게임 '+matches+'개':'조건에 맞는 게임이 없어요.';
+  $('more-games').hidden=matches<=visibleLimit;
+  $('detail-game').hidden=!matches;
+  document.querySelector('.create').hidden=!matches;
+  $('rules').hidden=!matches && !room;
+  $('rules-link').hidden=!matches && !room;
+  render();
+}
+function refilter() { visibleLimit=6; filterLibrary(); }
+for (const [name,ids] of [['전체',null], ...shelves]) {
+  const control=button(name,()=>{
+    activeGenre=ids;
+    for(const item of $('genres').children) item.setAttribute('aria-pressed',String(item===control));
+    refilter();
+  });
+  control.setAttribute('aria-pressed',String(ids===null));
+  $('genres').append(control);
+}
+for(let n=2;n<=10;n++) $('players-filter').add(new Option(n+'명',String(n)));
+$('game-search').addEventListener('input',refilter);
+for(const id of ['difficulty-filter','players-filter','minutes-filter']) $(id).addEventListener('change',refilter);
+$('more-games').addEventListener('click',()=>{visibleLimit+=6;filterLibrary();});
+$('clear-filters').addEventListener('click',()=>{
+  for(const id of ['game-search','difficulty-filter','players-filter','minutes-filter']) $(id).value='';
+  $('genres').firstElementChild.click();
+});
+filterLibrary();
+
+const faces = [1,2,3,4,5,6];
+for (const cube of document.querySelectorAll('.club-cube')) {
+  for (const value of faces) cube.append(dieFace(value));
+}
+if (practice || session || invite || sessionStorage.getItem('club-nickname')) {
+  document.body.dataset.gate='inside';
+  $('name').value=sessionStorage.getItem('club-nickname') || '';
+}
+$('welcome-die').addEventListener('click',event=>{
+  event.preventDefault();
+  $('welcome-name').focus({preventScroll:true});
+  $('nickname-step').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+});
+$('nickname-step').addEventListener('submit', async event => {
+  event.preventDefault();
+  const name=$('welcome-name').value.trim();
+  if (!name) { $('welcome-name').value=''; $('welcome-name').reportValidity(); return; }
+  $('name').value=name;
+  sessionStorage.setItem('club-nickname',name);
+  const origin=$('welcome-die').getBoundingClientRect();
+  document.body.dataset.gate='inside';
+  window.scrollTo(0,0);
+  const target=document.querySelector('.brand .club-cube');
+  const end=target.parentElement.getBoundingClientRect();
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    const flyer=$('welcome-die').cloneNode(true);
+    flyer.removeAttribute('id'); flyer.removeAttribute('href'); flyer.setAttribute('aria-hidden','true');
+    flyer.className='die-flight';
+    Object.assign(flyer.style,{left:origin.left+'px',top:origin.top+'px',width:origin.width+'px',height:origin.height+'px'});
+    document.body.append(flyer);
+    document.body.classList.add('arriving');
+    const dy=end.top+(end.height-target.offsetHeight)/2-origin.top;
+    const animation=flyer.animate([{transform:'translate(0,0) scale(1)'},{transform:'translate('+(end.left-origin.left)+'px,'+dy+'px) scale('+target.offsetWidth/origin.width+')'}],{duration:850,easing:'cubic-bezier(.3,.05,.2,1)',fill:'forwards'});
+    await animation.finished;
+    flyer.remove(); document.body.classList.remove('arriving');
+  }
+  document.querySelector('.library-heading h1').focus({preventScroll:true});
 });
 render();
 if (invite && !session) $('room-entry').scrollIntoView({ block: 'center' });

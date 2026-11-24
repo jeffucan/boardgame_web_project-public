@@ -4,6 +4,7 @@ import { Readable } from 'node:stream';
 import { handle } from './lib/handler.mjs';
 
 const files = {
+  '/room-design.css':['room-design.css','text/css; charset=utf-8'],
   '/waiting-room.js':['waiting-room.js','text/javascript; charset=utf-8'],
   '/new-tables.js':['new-tables.js','text/javascript; charset=utf-8'],
   '/new-tables.css':['new-tables.css','text/css; charset=utf-8'],
