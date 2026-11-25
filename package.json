@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "start": "node server.mjs",
-    "test": "node test/classic.mjs && node test/new-tables.mjs && node test/practice.mjs"
+    "test": "node test/classic.mjs && node test/new-tables.mjs && node test/practice.mjs && node test/recruiting.mjs && node test/developing.mjs"
   },
   "engines": {
     "node": "24.x"

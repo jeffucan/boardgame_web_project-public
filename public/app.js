@@ -5,7 +5,9 @@ import {arrangeSurface} from './playing-surfaces.js';
 import { drawStrategy } from './strategy.js';
 const $ = id => document.getElementById(id);
 const labels = { signal: '보물 상자', noise: '크라켄', empty: '빈 상자', crew: '시민팀', shadow: '마피아팀' };
-const games = {
+import {additions,addLibraryCards} from './developing.js';
+addLibraryCards(el);
+const games = {...additions,
   quoridor:{difficulty:'보통',minutes:20,name:'쿼리도',min:2,max:4,intro:'말을 옮길까요, 울타리를 놓을까요? 맞은편에 먼저 도착하세요.'},
   saboteur:{difficulty:'보통',minutes:30,name:'사보타지',min:3,max:10,intro:'누가 통로를 막고 있을까요? 도구를 지키고 금광의 위치를 추리하세요.'},
   connect4:{difficulty:'쉬움',minutes:10,name:'커넥트 포',min:2,max:2,intro:'일곱 열 중 하나에 말을 떨어뜨려 네 개를 먼저 이으세요.'},
@@ -22,7 +24,7 @@ const games = {
 const selectedGame = () => document.querySelector('[name=game]:checked').value;
 let bidDraft = '';
 const storageKey = 'midnight-relay-sessions';
-const invite = (new URL(location.href).searchParams.get('room') || '').toUpperCase();
+let invite = (new URL(location.href).searchParams.get('room') || '').toUpperCase();
 let sessions = {};
 try { sessions = JSON.parse(localStorage.getItem(storageKey)) || {}; } catch {}
 let session = sessions[invite || sessionStorage.getItem('relay-room')];
@@ -185,6 +187,7 @@ function render() {
   $('duration-value').textContent = '약 ' + games[game].minutes + '분';
   $('rules-game').textContent = games[game].name;
   $('practice-link').href='/?demo='+game;
+  $('empty-practice').href=$('practice-link').href;
   $('practice-link').setAttribute('aria-label',games[game].name+' 혼자 연습하기');
   $('join-link').hidden = Boolean(room);
   $('room').dataset.game = game;
@@ -200,14 +203,14 @@ function render() {
   const title = el('h1', '방 ');
   title.append(el('strong', room.code));
   const actions = el('div');
-  actions.append(button('초대 복사', async () => {
+  actions.append(button('초대 링크 복사', async () => {
     const url = new URL('/', location.href);
     url.searchParams.set('room', room.code);
     try {
       await navigator.clipboard.writeText(url.href);
       status('초대 링크를 복사했습니다.');
     } catch {
-      status('방 코드 ' + room.code + '를 친구에게 공유해 주세요.');
+      window.prompt('아래 초대 링크를 복사해 주세요.',url.href);
     }
   }, 'quiet'), button('나가기', leaveRoom, 'quiet'));
   if(room.practice)actions.firstElementChild.remove();
@@ -353,7 +356,7 @@ function clearSeat() {
   sessionStorage.removeItem('relay-room');sessionStorage.removeItem('relay-seat');
   session=room=undefined;pendingChat=undefined;
   $('chat-text').value='';$('code').value='';bidDraft='';
-  history.replaceState(null,'','/');status();
+  invite='';document.querySelector('[name=visibility][value=private]').checked=true;history.replaceState(null,'','/');status();void loadRooms();
 }
 function updateScreen(game) {
   const next=room?(room.phase==='lobby'?'waiting':'playing'):'home';
@@ -505,6 +508,8 @@ async function act(action, fields = {}) {
     const data = await request(action, { code: session?.code, revision: room?.revision, gameVersion:room?.gameVersion, ...fields });
     if (data.left) { if(practice){location.replace('/');return;}clearSeat();return; }
     if (data.token) {
+      rememberName(fields.name);
+      $('join-result').hidden=true;
       session = { code: data.room.code, token: data.token };
       sessionStorage.setItem('relay-seat',JSON.stringify(session));
       sessions[session.code] = session;
@@ -515,6 +520,12 @@ async function act(action, fields = {}) {
     accept(data.room);
   } catch (error) {
     refreshAfterFailure = error.status === 409;
+    if(fields.entry==='invite'||fields.entry==='public'){
+      const result=$('join-result');
+      result.querySelector('p').textContent=error.status?error.message:'연결할 수 없어요. 잠시 후 다시 시도해 주세요.';
+      result.hidden=false;result.scrollIntoView({block:'center'});
+      if(error.message?.includes('닉네임'))$('name').focus();
+    }
     status(error.status ? error.message : '연결에 실패했습니다. 잠시 후 다시 시도해 주세요.');
   } finally {
     busy = false;
@@ -536,9 +547,11 @@ async function sync() {
   } catch (error) {
     if (current !== session) return;
     if (error.status === 401 || error.status === 404) {
-      clearSeat();
-      render();
-      status(error.message);
+      const target=invite;clearSeat();render();
+      if(target){invite=target;$('code').value=target;
+        if(knownName()){await act('join',{name:knownName(),code:target,entry:'invite'});return;}
+        document.body.dataset.gate='intro';
+      }else status(error.message);
     } else {
       connectionError = true;
       status('연결이 끊겼습니다. 다시 연결하는 중입니다.');
@@ -559,7 +572,7 @@ $('entry').addEventListener('submit', event => {
     $('code').setCustomValidity('');
     return;
   }
-  void act(action, { name: $('name').value, code, game: selectedGame() });
+  void act(action, {name:$('name').value,code,game:selectedGame(),visibility:document.querySelector('[name=visibility]:checked').value,entry:action==='join'&&invite===code?'invite':'code'});
 });
 
 for (const input of document.querySelectorAll('[name=game]')) input.addEventListener('change', render);
@@ -586,8 +599,10 @@ $('join-link').addEventListener('click', event => {
   ($('name').value.trim() ? $('code') : $('name')).focus({ preventScroll: true });
 });
 const shelves = [
-  ['주사위·베팅', ['dice','auction']],
-  ['추리·블러핑', ['kraken','werewolf','avalon','coup','saboteur']],
+  ['1인 퍼즐',['hanoi','lights']],
+  ['순발력',['halli']],
+  ['주사위·베팅', ['dice','auction','yacht','nothanks']],
+  ['추리·블러핑', ['kraken','werewolf','avalon','coup','saboteur','bang','code777','davinci']],
   ['전략·카드', ['splendor','dalmuti','quoridor','connect4','othello']]
 ];
 let activeGenre=null;
@@ -615,6 +630,7 @@ function filterLibrary() {
   }
   if(visible.length && !visible.some(input=>input.checked)) visible[0].checked=true;
   $('result-count').textContent=matches?'게임 '+matches+'개':'조건에 맞는 게임이 없어요.';
+  $('visibility').hidden=!matches;
   $('more-games').hidden=matches<=visibleLimit;
   $('detail-game').hidden=!matches;
   document.querySelector('.create').hidden=!matches;
@@ -632,7 +648,7 @@ for (const [name,ids] of [['전체',null], ...shelves]) {
   control.setAttribute('aria-pressed',String(ids===null));
   $('genres').append(control);
 }
-for(let n=2;n<=10;n++) $('players-filter').add(new Option(n+'명',String(n)));
+for(let n=1;n<=10;n++) $('players-filter').add(new Option(n+'명',String(n)));
 $('game-search').addEventListener('input',refilter);
 for(const id of ['difficulty-filter','players-filter','minutes-filter']) $(id).addEventListener('change',refilter);
 $('more-games').addEventListener('click',()=>{visibleLimit+=6;filterLibrary();});
@@ -646,9 +662,15 @@ const faces = [1,2,3,4,5,6];
 for (const cube of document.querySelectorAll('.club-cube')) {
   for (const value of faces) cube.append(dieFace(value));
 }
-if (practice || session || invite || sessionStorage.getItem('club-nickname')) {
+function rememberName(value){
+  if(!value?.trim())return;
+  sessionStorage.setItem('club-nickname',value.trim());
+  localStorage.setItem('club-nickname',value.trim());
+}
+function knownName(){return sessionStorage.getItem('club-nickname')||localStorage.getItem('club-nickname')||'';}
+if (practice || session || knownName()) {
   document.body.dataset.gate='inside';
-  $('name').value=sessionStorage.getItem('club-nickname') || '';
+  $('name').value=knownName();
 }
 $('welcome-die').addEventListener('click',event=>{
   event.preventDefault();
@@ -660,7 +682,8 @@ $('nickname-step').addEventListener('submit', async event => {
   const name=$('welcome-name').value.trim();
   if (!name) { $('welcome-name').value=''; $('welcome-name').reportValidity(); return; }
   $('name').value=name;
-  sessionStorage.setItem('club-nickname',name);
+  rememberName(name);
+  if(invite&&!session){document.body.dataset.gate='inside';await act('join',{code:invite,name,entry:'invite'});return;}
   const origin=$('welcome-die').getBoundingClientRect();
   document.body.dataset.gate='inside';
   window.scrollTo(0,0);
@@ -681,8 +704,36 @@ $('nickname-step').addEventListener('submit', async event => {
   document.querySelector('.library-heading h1').focus({preventScroll:true});
 });
 render();
-if (invite && !session) $('room-entry').scrollIntoView({ block: 'center' });
+if(invite&&!session&&knownName())void act('join',{name:knownName(),code:invite,entry:'invite'});
+$('return-home').onclick=()=>{invite='';$('code').value='';history.replaceState(null,'','/');$('join-result').hidden=true;showJoin(false);status();window.scrollTo(0,0);void loadRooms();};
+let listingRequest=0;
+async function loadRooms(){
+  if(room||practice||document.hidden)return;
+  const id=++listingRequest,list=$('public-rooms');
+  try{
+    const response=await fetch('/api/room?list=public',{cache:'no-store',signal:AbortSignal.timeout(10000)});
+    if(!response.ok)throw Error();const data=await response.json();if(id!==listingRequest||room)return;
+    const rows=data.rooms.map(r=>{
+      const row=el('div',undefined,'recruit-row'),join=button('입장',()=>{
+        const name=$('name').value.trim();if(!name){$('name').focus();$('name').reportValidity();return;}
+        void act('join',{name,code:r.code,entry:'public'}).then(loadRooms);
+      });
+      join.setAttribute('aria-label',(games[r.game]?.name??r.game)+' '+r.code+' 입장');
+      row.append(el('strong',games[r.game]?.name??r.game),el('small',r.code),el('span',r.people+' / '+r.max+'명'),join);return row;
+    });
+    list.replaceChildren(...rows);$('empty-rooms').hidden=rows.length>0;
+  }catch{if(id===listingRequest&&!room){list.textContent='모집 목록을 불러오지 못했어요. 새로고침해 주세요.';$('empty-rooms').hidden=true;}}
+}
+$('refresh-rooms').onclick=loadRooms;
+$('make-public').onclick=()=>{
+  document.querySelector('[name=visibility][value=public]').checked=true;
+  if($('detail-game').hidden)$('clear-filters').click();
+  $('room-entry').scrollIntoView({block:'center'});document.querySelector('button.create').focus({preventScroll:true});
+};
+void loadRooms();setInterval(loadRooms,10000);
+const resume=()=>{if(!document.hidden){void sync();void loadRooms();}};
+window.addEventListener('pageshow',resume);window.addEventListener('online',resume);
 void sync();
 setInterval(sync,practice&&demoGame!=='kraken'?650:2000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) void sync(); });
+document.addEventListener('visibilitychange',resume);
 

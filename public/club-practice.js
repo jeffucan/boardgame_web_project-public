@@ -1,7 +1,8 @@
 import {classicGame,classicStart,classicView,classicMove} from './rules/classic.js';
 import {startStrategy,strategyView,strategyMove} from './rules/strategy.js';
 import {automaticMove} from './practice-bots.js';
-const setup={
+import {additions} from './developing.js';
+const setup={...Object.fromEntries(Object.entries(additions).map(([id,g])=>[id,[g.practice,g.intro]])),
   quoridor:[2,'밝은 칸을 눌러 말을 옮기거나 울타리 방향을 골라 길목을 막으세요.'],
   saboteur:[4,'내 역할을 확인하고 손패를 고르세요. 통로는 회전해서 놓을 수 있고, 카드를 버리는 것도 한 차례입니다.'],
   connect4:[2,'원하는 열을 눌러 말을 떨어뜨리세요. 가로·세로·대각선으로 네 개를 이으면 이겨요.'],
@@ -55,7 +56,12 @@ export function practiceSession(game){
     }
   }
   function stepBot(){
-    if(s.phase!=='play'||s.turn===0||Date.now()<nextBot)return false;
+    if(s.phase!=='play'||Date.now()<nextBot)return false;
+    if(game==='halli'){
+      for(let seat=1;seat<s.players.length;seat++){const a=automaticMove(project(seat));
+        if(a?.fields.choice==='bell'){playSeat(seat,a.name,a.fields);return true;}}
+    }
+    if(s.turn===0)return false;
     const human=project(0);
     if(s.turn==null&&(classic?(human.panel.pick||human.panel.options.length):!human.table.submitted))return false;
     const seats=s.turn==null?s.players.map((_,i)=>i).slice(1):[s.turn];

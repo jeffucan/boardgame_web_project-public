@@ -11,6 +11,30 @@ function classic(room){
   }
   let options=p.options;
   if(!options.length)return null;
+  if(room.game==='halli'){
+    const five=[0,1,2,3].some(f=>p.fruit.reduce((n,c)=>n+(c?.f===f?c.n:0),0)===5);
+    options=options.filter(o=>o.key===(five?'bell':'flip'));
+    if(!options.length)return null;
+  }
+  if(room.game==='bang'){
+    const best=['miss','hit','beer','coach','rifle','shoot:','end','discard:'].find(prefix=>options.some(o=>o.key.startsWith(prefix)));
+    options=options.filter(o=>o.key.startsWith(best));
+  }
+  if(room.game==='code777'){
+    // Compare each possible rack against what each respondent said they saw.
+    const guesses=options.filter(o=>o.key.startsWith('guess:')).filter(o=>{
+      const candidate=o.key.slice(6);
+      return p.notes.every(note=>{const m=note.match(/^(.*)에게 보이는 (\d)은 (\d+)개$/);if(!m||m[1]===room.players[room.me].name)return true;
+        const others=p.zones.filter(([who],j)=>j!==room.me&&who!==m[1]).map(zone=>zone[1]).join('');
+        return [...candidate+others].filter(n=>n===m[2]).length===Number(m[3]);
+      });
+    });
+    options=guesses.length===1?guesses:options.filter(o=>o.key==='clue');
+  }
+  if(room.game==='yacht'){
+    const scoring=options.filter(o=>o.key.startsWith('score:')).sort((a,b)=>parseInt(b.label.split(' · ')[1])-parseInt(a.label.split(' · ')[1]));
+    options=scoring[0]&&Number.parseInt(scoring[0].label.split(' · ')[1])>=12?[scoring[0]]:[options.find(o=>o.key==='roll')??scoring[0]];
+  }
   if(room.game==='connect4'){
     const cells=p.four.cells;
     for(const stone of [room.me+1,2-room.me]){
