@@ -1,3 +1,5 @@
+const roleArt={'보안관':7,'무법자':8,'배신자':9,'부관':10};
+const jobArt=id=>id<7?id:id+4;
 const names=['뱅!','빗나감!','맥주','역마차','소총'];
 const effects=['공격','회피','생명 회복','두 장 뽑기','사거리 2'];
 const actions=['shoot:','miss','beer','coach','rifle'];
@@ -13,6 +15,9 @@ export function westernTable(room,brief,board,{el,button,act}){
     const art=el('img');art.src='/west-'+id+'.webp';art.alt='';
     card.append(art,el('strong',names[id]),el('small',effects[id]));
     return card;
+  }
+  function portrait(id,kind){
+    const art=el('img',undefined,kind);art.src='/bang-person-'+id+'.webp';art.alt='';return art;
   }
   function pile(label,content){
     const wrap=el('div',undefined,'west-pile');wrap.append(content,el('small',label));return wrap;
@@ -33,10 +38,14 @@ export function westernTable(room,brief,board,{el,button,act}){
     seat.classList.toggle('out',player.hp===0);
     const health=el('span','●'.repeat(player.hp)+'○'.repeat(player.max-player.hp),'west-life');
     health.setAttribute('aria-label','생명 '+player.hp+' / '+player.max);
+    const tokens=el('div',undefined,'west-tokens');
+    if(player.job)tokens.append(portrait(jobArt(player.job.id),'west-token'));
+    if(player.role)tokens.append(portrait(roleArt[player.role],'west-token role-token'));
+    if(tokens.childElementCount)seat.append(tokens);
     seat.append(el('strong',player.name+(room.me===i?' · 나':'')),
-      el('small',player.role??'역할 비공개'),health,
+      el('small',[player.job?.name,player.role??'역할 비공개'].filter(Boolean).join(' · ')),health,
       el('small','손패 '+player.cards+'장'));
-    const weapon=el('small',player.rifle?'소총 · 거리 2':'기본 · 거리 1','west-weapon');
+    const weapon=el('small',(player.rifle?'소총':'기본')+' · 거리 '+player.range,'west-weapon');
     if(player.rifle){
       const art=el('img');art.src='/west-4.webp';art.alt='';weapon.prepend(art);
     }
@@ -46,6 +55,27 @@ export function westernTable(room,brief,board,{el,button,act}){
   brief.append(el('h2',title));
   for(const note of notes)brief.append(el('p',note));
   table.append(felt);
+  const mine=west.seats[room.me];
+  if(mine?.job||mine?.role){
+    const identity=el('div',undefined,'west-identity');
+    if(mine.role){
+      const role=el('div');role.append(portrait(roleArt[mine.role],'west-token role-token'),el('strong',mine.role));
+      identity.append(role);
+    }
+    if(mine.job){
+      const skill=el('div'),copy=el('span');copy.append(el('strong',mine.job.name),el('small','기본 생명 '+mine.job.life+' · '+mine.job.ability));
+      skill.append(portrait(jobArt(mine.job.id),'west-token'),copy);identity.append(skill);
+    }
+    table.append(identity);
+  }
+  if(west.seats.some(player=>player.job)){
+    const guide=el('details',undefined,'west-job-guide');
+    guide.append(el('summary','테이블의 직업 능력'));
+    for(const player of west.seats)if(player.job){
+      const item=el('p');item.append(el('strong',player.name+' · '+player.job.name),el('span','기본 생명 '+player.job.life+' · '+player.job.ability));guide.append(item);
+    }
+    table.append(guide);
+  }
   const hand=el('section',undefined,'western-hand-zone');
   const cards=el('div',undefined,'west-hand');
   const available=el('div',undefined,'dev-actions west-choices');

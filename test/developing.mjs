@@ -34,3 +34,27 @@ for(const [game,g] of Object.entries(additions)){
   console.log(g.name+' minimum/maximum seats, private views, and finish PASS');
 }
 
+const western={game:'bang',players:Array.from({length:7},(_,i)=>({name:'자리'+i}))};
+classicStart(western);
+const t=western.table;
+assert.equal(new Set(t.jobs).size,7);
+if(t.jobs.includes(1))assert.equal(t.rifles[t.jobs.indexOf(1)],true);
+assert.equal(t.hands[western.turn].length,t.hp[western.turn]+(t.jobs[western.turn]===2?3:2)+(t.jobs[western.turn]===7?2:0));
+const watcher=spectatorView(western,'TEST',0).panel.west;
+assert.equal(watcher.hand.length,0);
+assert.equal(watcher.seats.filter(s=>s.role!==null).length,1);
+assert.ok(watcher.seats.every(s=>s.job&&s.max===s.job.life+(s.role==='보안관'?1:0)));
+t.jobs=[0,1,2,3,4,5,6];
+const doctor=t.jobs.indexOf(3);
+western.turn=doctor;t.hands[doctor]=[2];t.hp[doctor]=1;
+assert.equal(classicMove(western,doctor,'choose',{choice:'beer'}),undefined);
+assert.equal(t.hp[doctor],Math.min(3,t.max[doctor]));
+const duelist=t.jobs.indexOf(6),target=(duelist+1)%t.hands.length;
+western.turn=duelist;t.shot=0;t.hands[duelist]=[0,0,0];
+for(let n=0;n<2;n++){
+  assert.equal(classicMove(western,duelist,'choose',{choice:'shoot:'+target}),undefined);
+  t.hands[target]=[1];
+  assert.equal(classicMove(western,target,'choose',{choice:'miss'}),undefined);
+}
+assert.ok(classicMove(western,duelist,'choose',{choice:'shoot:'+target}));
+console.log('Western jobs, health recovery, second shot and secret roles PASS');

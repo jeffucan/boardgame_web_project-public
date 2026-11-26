@@ -121,3 +121,13 @@ html[data-theme=dark] .dev-table button:disabled{color:#cfcad1}
 #room[data-game=bang] .edition-header .game-title{color:#edcc9f}
 #room .western-table .dev-actions button{background:#ead7b2;color:#352318;border:1px solid #997144}
 #room .western-table .dev-actions button:disabled{background:#d6c8b5;color:#554738}
+.west-tokens{display:flex;justify-content:center;gap:3px}
+.west-token{display:block;width:clamp(23px,4.5vw,39px);aspect-ratio:1;object-fit:cover;border:1px solid #e7b778;border-radius:50%;background:#f1d49a}
+.west-token.role-token{border-radius:5px;border:2px solid #efc46a}
+.west-identity{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:17px auto 8px;color:#412b1f}
+.west-identity>div{display:flex;align-items:center;gap:9px;padding:6px 12px;border-radius:9px;background:#f1dfbc;border:1px solid #ab8557}
+.west-identity .west-token{width:43px}
+.west-identity small,.west-identity strong,.west-job-guide p span{display:block}
+.west-identity small{font-size:.76rem}
+.west-job-guide{margin:7px auto;width:fit-content;max-width:100%;padding:0 9px}
+.west-job-guide p{font-size:.8rem;margin:6px 0}
