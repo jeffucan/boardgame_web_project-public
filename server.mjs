@@ -6,6 +6,7 @@ import { handle } from './lib/handler.mjs';
 const files = {
   '/theme.js':['theme.js','text/javascript; charset=utf-8'],
   '/club-access.css':['club-access.css','text/css; charset=utf-8'],
+  '/western-table.js':['western-table.js','text/javascript; charset=utf-8'],
   '/development-table.js':['development-table.js','text/javascript; charset=utf-8'],
   '/developing.js':['developing.js','text/javascript; charset=utf-8'],
   '/room-design.css':['room-design.css','text/css; charset=utf-8'],
@@ -55,6 +56,7 @@ for(const [family,count,start] of [['coup',5,0],['avalon',6,0],['wolf',5,0],['ra
     files['/'+path]=[path,'image/webp'];
   }
 }
+for(let i=0;i<5;i++)files['/west-'+i+'.webp']=['west-'+i+'.webp','image/webp'];
 for(const g of ['quoridor','saboteur','connect4','halli','bang','yacht','hanoi','lights','nothanks','code777','davinci'])files['/'+g+'.webp']=[g+'.webp','image/webp'];
 for(const module of ['puzzles','deduction','party','quoridor','saboteur','connect4','random','table-utils','casino','avalon','coup','classic','strategy','othello']){
   files['/rules/'+module+'.js']=['rules/'+module+'.js','text/javascript; charset=utf-8'];

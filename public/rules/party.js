@@ -54,8 +54,14 @@ function bangStart(s){
 function bangView(s,i){
   const t=s.table,p=panel(t.attacker===null?'서부의 결투':'공격을 피할까요?',[t.message].filter(Boolean));
   const alive=seats(s.players.length).filter(j=>t.hp[j]>0);
-  if(i>=0)p.notes.push('내 역할 · '+t.roles[i],'내 손패 · '+(t.hands[i].map(k=>cardNames[k]).join(' / ')||'없음'));
-  p.zones=s.players.map((pl,j)=>[pl.name,t.roles[j]==='보안관'||!t.hp[j]||s.phase==='end'?t.roles[j]:'정체 비공개','생명 '+t.hp[j]+' · 손패 '+t.hands[j].length+'장'+(t.rifles[j]?' · 소총':'')]);
+  p.west={
+    stock:t.stock.length,discard:t.discard.at(-1)??null,
+    hand:i>=0?t.hands[i]:[],
+    seats:s.players.map((player,j)=>({
+      name:player.name,hp:t.hp[j],max:t.max[j],cards:t.hands[j].length,rifle:t.rifles[j],
+      role:i===j||t.roles[j]==='보안관'||!t.hp[j]||s.phase==='end'?t.roles[j]:null
+    }))
+  };
   if(s.turn!==i)return result(s,p);
   const hand=t.hands[i];
   if(t.attacker!==null){

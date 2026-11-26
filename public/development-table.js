@@ -1,7 +1,9 @@
+import {westernTable} from './western-table.js';
 export function developmentTable(room,brief,board,{el,button,act}){
+  if(room.panel.west)return westernTable(room,brief,board,{el,button,act});
   const p=room.panel,choose=k=>act('choose',{choice:k});
   brief.append(el('h2',p.title));
-  for(const note of p.notes)if(!note.startsWith('내 손패 · '))brief.append(el('p',note));
+  for(const note of p.notes)brief.append(el('p',note));
   const table=el('section',undefined,'dev-table');
   const scene=el('div',undefined,'table-scene');
   const center=el('div',undefined,'table-center');
@@ -36,7 +38,7 @@ export function developmentTable(room,brief,board,{el,button,act}){
     const flip=options.find(o=>o.key==='flip');
     if(flip)center.append(control(flip));
   }
-  if(room.game==='bang'||room.game==='code777'||room.game==='davinci'){
+  if(room.game==='code777'||room.game==='davinci'){
     const art=el('img',undefined,'felt-emblem');
     art.src='/'+room.game+'.webp';art.alt='';
     center.append(art);
@@ -68,15 +70,6 @@ export function developmentTable(room,brief,board,{el,button,act}){
   if(racks.childElementCount)scene.append(racks);
   else scene.classList.add('solo-scene');
   table.append(scene);
-  const hand=p.notes.find(line=>line.startsWith('내 손패 · '));
-  if(hand&&hand!=='내 손패 · 없음'){
-    const cards=el('div',undefined,'western-hand');
-    for(const name of hand.slice('내 손패 · '.length).split(' / ')){
-      const signature={'뱅!':'✴','빗나감!':'↝','맥주':'🍺','역마차':'☷','소총':'➶'};
-      cards.append(el('span',signature[name]+' '+name));
-    }
-    table.append(cards);
-  }
   const guesses=options.filter(o=>o.key.startsWith('guess:')||/^\d+:\d+:\d+$/.test(o.key));
   const guessKeys=new Set(guesses.map(o=>o.key));
   for(const o of options){

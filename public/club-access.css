@@ -93,3 +93,31 @@ html[data-theme=dark] .dev-table button:disabled{color:#cfcad1}
 #room :is(.physical-table,.wheel-table) .casino-picture {border-radius:10px 10px 50% 50% / 10px 10px 25% 25%}
 #room .market-tier .development {border-radius:9px;box-shadow:0 3px 0 #744c35,0 5px 7px #0003;background-image:linear-gradient(150deg,#fff7,transparent)}
 #room .market-tier .development:hover {translate:0 -2px}
+#room .western-table{--felt:#723f2a;--rail:#382419}
+.western-felt{position:relative;min-height:430px;border:12px solid var(--rail);border-radius:46% / 40%;background:radial-gradient(ellipse at 50% 43%,#e9ae6540,transparent 65%),repeating-linear-gradient(115deg,#14090018 0 1px,transparent 1px 5px),var(--felt);box-shadow:inset 0 0 0 2px #d7a663,inset 0 0 55px #351709b0,0 12px 25px #0004;color:#fff1ce}
+.western-center{position:absolute;inset:32% 24%;display:flex;justify-content:center;align-items:center;gap:14px}
+.west-pile{display:grid;justify-items:center;align-content:center;gap:7px;text-align:center;font-weight:700;font-size:.74rem}
+.west-card-face,.west-back,.west-empty{width:clamp(55px,12vw,96px);aspect-ratio:.73;display:flex;flex-direction:column;justify-content:center;border-radius:8px;overflow:hidden;border:2px solid #9a693f;background:#f5e5c6;color:#36241a;box-shadow:0 4px 7px #0005;text-align:center}
+.west-card-face img{width:100%;aspect-ratio:1;object-fit:cover}
+.west-card-face strong{font-size:clamp(.62rem,2.6vw,.92rem);padding-top:2px;white-space:nowrap}
+.west-card-face small{font-size:clamp(.54rem,1.8vw,.68rem);padding-bottom:3px;color:#69432f}
+.west-back{background:repeating-linear-gradient(45deg,#7f3029 0 5px,#993f30 5px 10px);border:5px double #e8b875;color:#ffe4a4;font-size:2rem;box-shadow:3px 3px #edca91,5px 7px #563420,7px 9px #edca91}
+.west-empty{background:#321e1699;border:2px dashed #f4cb8d80;color:#f5cd9a;box-shadow:none}
+.west-seat{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);max-width:27%;display:grid;justify-items:center;gap:3px;text-align:center;font-size:.76rem;line-height:1.1;overflow-wrap:anywhere;text-shadow:0 2px 3px #210d04}
+.west-seat strong{background:#35251d;padding:5px 10px;border:1px solid #d7a663;border-radius:999px;color:#fff2d0;text-shadow:none}
+.west-seat.active strong{background:#f9cb77;color:#402515;outline:2px solid #fae0a0;outline-offset:2px}
+.west-seat.out{opacity:.57}.west-life{color:#ffda87;white-space:nowrap;letter-spacing:.08em}
+.western-hand-zone{margin:19px auto 0;text-align:center}
+.western-hand-zone h3{margin:0 0 7px;font-size:.9rem}
+.west-hand{display:flex;overflow-x:auto;gap:7px;justify-content:safe center;padding:7px 5px 10px}
+#room .west-hand-card{padding:0;background:transparent;border:0;border-radius:8px;flex:none;box-shadow:none}
+#room .west-hand-card:disabled{background:transparent;opacity:.78}
+#room .west-hand-card[aria-pressed=true]{outline:2px solid #e29843;outline-offset:2px;translate:0 -4px}
+#room .west-choices:empty{display:none}
+@media(max-width:560px){.western-felt{min-height:360px;border-width:7px}.west-seat{font-size:.67rem;max-width:30%}.west-seat strong{padding:4px 6px}.western-center{gap:8px;inset:30% 24%}.west-pile{font-size:.64rem}}
+.west-weapon{display:flex;align-items:center;gap:4px;padding:2px 5px;border:1px solid #e3ad6f65;border-radius:4px;color:#ffe6b9}
+.west-weapon img{width:15px;height:15px;border-radius:2px}
+#room[data-game=bang] .edition-header{background:#35251e;color:#fff0d1;border-color:#9b7954}
+#room[data-game=bang] .edition-header .game-title{color:#edcc9f}
+#room .western-table .dev-actions button{background:#ead7b2;color:#352318;border:1px solid #997144}
+#room .western-table .dev-actions button:disabled{background:#d6c8b5;color:#554738}
