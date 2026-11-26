@@ -599,14 +599,16 @@ $('join-link').addEventListener('click', event => {
   ($('name').value.trim() ? $('code') : $('name')).focus({ preventScroll: true });
 });
 const shelves = [
-  ['1인 퍼즐',['hanoi','lights']],
-  ['순발력',['halli']],
+  ['정체 추리', ['kraken','werewolf','avalon','coup','saboteur','bang']],
+  ['숫자 추리', ['code777','davinci']],
+  ['보드 전략', ['quoridor','connect4','othello']],
+  ['카드·자원', ['dalmuti','splendor']],
   ['주사위·베팅', ['dice','auction','yacht','nothanks']],
-  ['추리·블러핑', ['kraken','werewolf','avalon','coup','saboteur','bang','code777','davinci']],
-  ['전략·카드', ['splendor','dalmuti','quoridor','connect4','othello']]
+  ['순발력', ['halli']],
+  ['1인 퍼즐', ['hanoi','lights']]
 ];
 let activeGenre=null;
-let visibleLimit=6;
+
 const cards=[...document.querySelectorAll('.game-option')];
 const normalizedName = text => text.normalize('NFC').replace(/\s+/g,'').toLocaleLowerCase();
 function filterLibrary() {
@@ -625,33 +627,31 @@ function filterLibrary() {
       && (!count || (count>=game.min && count<=game.max && !(id==='quoridor' && count===3)))
       && (!budget || game.minutes<=budget);
     if(fits) matches++;
-    card.hidden=!fits || matches>visibleLimit;
+    card.hidden=!fits;
     if(!card.hidden) visible.push(input);
   }
   if(visible.length && !visible.some(input=>input.checked)) visible[0].checked=true;
   $('result-count').textContent=matches?'게임 '+matches+'개':'조건에 맞는 게임이 없어요.';
   $('visibility').hidden=!matches;
-  $('more-games').hidden=matches<=visibleLimit;
   $('detail-game').hidden=!matches;
   document.querySelector('.create').hidden=!matches;
   $('rules').hidden=!matches && !room;
   $('rules-link').hidden=!matches && !room;
   render();
 }
-function refilter() { visibleLimit=6; filterLibrary(); }
+
 for (const [name,ids] of [['전체',null], ...shelves]) {
   const control=button(name,()=>{
     activeGenre=ids;
     for(const item of $('genres').children) item.setAttribute('aria-pressed',String(item===control));
-    refilter();
+    filterLibrary();
   });
   control.setAttribute('aria-pressed',String(ids===null));
   $('genres').append(control);
 }
 for(let n=1;n<=10;n++) $('players-filter').add(new Option(n+'명',String(n)));
-$('game-search').addEventListener('input',refilter);
-for(const id of ['difficulty-filter','players-filter','minutes-filter']) $(id).addEventListener('change',refilter);
-$('more-games').addEventListener('click',()=>{visibleLimit+=6;filterLibrary();});
+$('game-search').addEventListener('input',filterLibrary);
+for(const id of ['difficulty-filter','players-filter','minutes-filter']) $(id).addEventListener('change',filterLibrary);
 $('clear-filters').addEventListener('click',()=>{
   for(const id of ['game-search','difficulty-filter','players-filter','minutes-filter']) $(id).value='';
   $('genres').firstElementChild.click();
