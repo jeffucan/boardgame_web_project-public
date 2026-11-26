@@ -13,8 +13,8 @@
 | 게임 | 웹판과 원본을 비교해 확인한 내용 |
 | --- | --- |
 | 할리갈리 | 과일 카드 56장과 정확히 다섯 개일 때 종을 치는 조건은 구현돼 있다. 웹판은 뽑을 카드가 남은 사람이 한 명이면 끝난다. [AMIGO 기본판 규칙](https://blog.amigo-spiele.de/content/ap/rule/01700-DE-AmigoRule.pdf) |
-| 코드 777 | 웹판은 숫자 개수 단서를 쓰고 한 번 맞추면 끝난다. 기본판에는 색상과 비교 질문이 있고 점수를 누적한다. [Stronghold 판본 규칙](https://cs.uwaterloo.ca/~dtompkin/archive/dtlib/base/Code%20777.pdf) |
-| 스플렌더 | 웹판의 귀족은 다섯 개 중에서 뽑고 동일한 형태의 보너스 조건을 쓴다. 기본판의 다양한 귀족 요구 조건과 다르다. [Space Cowboys 규칙](https://www.spacecowboys-games.com/game/splendor/) |
+| 코드 777 | 웹판은 숫자와 모양 개수 단서를 쓰며 먼저 3점을 모으면 이긴다. 기본판과 질문 구성 및 선언 시점에 차이가 있다. [Stronghold 판본 규칙](https://cs.uwaterloo.ca/~dtompkin/archive/dtlib/base/Code%20777.pdf) |
+| 스플렌더 | 웹판에는 귀족 10종과 두 가지 조건 유형이 있다. 여러 귀족이 가능하면 시장 순서대로 자동 방문한다. 개발 카드 구성은 웹판용이다. [Space Cowboys 규칙](https://www.spacecowboys-games.com/game/splendor/) |
 | 한밤의 늑대인간 | 웹판은 최대 8명, 출판사 기본판은 최대 10명이다. [Bézier Games 기본판](https://beziergames.com/collections/all-games/products/one-night-ultimate-werewolf) |
 | 노터치 크라켄 | 웹판은 이 동아리에서 정한 네 라운드와 시민·마피아 규칙을 쓴다. |
 

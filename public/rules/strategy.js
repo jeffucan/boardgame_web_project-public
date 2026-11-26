@@ -65,6 +65,10 @@ function gemTurn(s,i,a,b) {
     const pair=colors.length===2&&distinct===1&&t.bank[colors[0]]>=4;
     if(!pair && (distinct!==colors.length||colors.length!==Math.min(3,t.bank.slice(0,5).filter(Boolean).length))) return '다른 색 3개 또는 4개 이상 남은 한 색에서 2개를 고르세요.';
     for(const c of colors){h.tokens[c]++;t.bank[c]--;}
+  } else if(a==='reserveDeck'){
+    if(!valid(b.tier,t.decks.length)||!t.decks[b.tier].length||h.reserved.length>=3)return '예약할 더미를 다시 선택하세요.';
+    h.reserved.push(t.decks[b.tier].pop());
+    if(t.bank[5]){h.tokens[5]++;t.bank[5]--;}
   } else if(a==='buy'||a==='reserve') {
     const personal=b.personal===true;
     const source=personal?h.reserved:t.market;
@@ -207,7 +211,7 @@ export function strategyMove(s,i,a,b){
     return issue;
   }
   if(s.turn!==i) return '현재 차례가 아닙니다.';
-  const actions={take:'보석 가져감',buy:'개발 카드 구매',reserve:'개발 카드 한 장 예약',discard:'보석 반환',pass:'차례 넘김',playCards:'카드를 냄'};
+  const actions={take:'보석 가져감',buy:'개발 카드 구매',reserve:'개발 카드 한 장 예약',reserveDeck:'더미에서 비공개로 카드 예약',discard:'보석 반환',pass:'차례 넘김',playCards:'카드를 냄'};
   const previousEvent=s.table.events?.at(-1)?.id;
   const issue=s.game==='splendor'?gemTurn(s,i,a,b):dalTurn(s,i,a,b);
   if(!issue&&Object.hasOwn(actions,a)&&previousEvent===s.table.events?.at(-1)?.id){
@@ -224,7 +228,7 @@ export function strategyView(s,i,code,revision){
   result.events=t.events?.slice();
   if(s.game==='splendor'){
     const {decks,holdings,...publicTable}=t;
-    result.table={...publicTable,holdings:holdings.map((p,j)=>({...p,reserved:j===i?p.reserved:p.reserved.map(()=>null)}))};
+    result.table={...publicTable,deckCounts:decks.map(deck=>deck.length),holdings:holdings.map((p,j)=>({...p,reserved:j===i?p.reserved:p.reserved.map(()=>null)}))};
     result.scores=holdings.map(p=>p.points);
   } else if(s.game==='dalmuti'){
     const {hands,...board}=t;

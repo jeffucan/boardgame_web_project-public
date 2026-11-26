@@ -122,6 +122,7 @@ export function developmentTable(room,brief,board,{el,button,act,dieFace}){
     if(p.fruit)seat.append(el('b',f?['🍓','🍌','🟣','🍋‍🟩'][f.f].repeat(f.n):'✦',f?'fruit-face':'fruit-face card-back'));
     seat.append(el('strong',who+(room.me===j?' · 나':'')));
     if(p.codeTiles){
+      seat.append(el('small',p.codePoints[j]+' / 3점'));
       const tiles=el('div',undefined,'cipher-tiles');
       for(const tile of p.codeTiles[j]){
         const block=el('span',undefined,'cipher-tile code-tile');

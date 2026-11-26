@@ -33,11 +33,12 @@ const sortRack=tiles=>[...tiles].sort((a,b)=>numberOn(a)-numberOn(b));
 function codeStart(s){
   s.phase='play';s.turn=0;
   const deck=shuffle(seats(7).flatMap(i=>seats(i+1).map(copy=>(i+1)+':'+copy)));
-  s.table={racks:s.players.map(()=>sortRack(deck.splice(0,3))),deck,history:[],clues:shuffle(seats(7).map(n=>n+1)),message:''};
+  s.table={racks:s.players.map(()=>sortRack(deck.splice(0,3))),deck,points:Array(s.players.length).fill(0),history:[],clues:shuffle(seats(7).map(n=>n+1)),message:''};
 }
 function codeView(s,i){
   const t=s.table,p=panel('내 받침대의 숫자 세 개',[t.message,...t.history.map(h=>s.players[h.seat].name+'에게 보이는 '+h.number+'은 '+h.count+'개')].filter(Boolean));
   p.zones=s.players.map((pl,j)=>[pl.name,i<0||i===j&&s.phase!=='end'?'?　?　?':t.racks[j].map(numberOn).join('　')]);
+  p.codePoints=t.points??Array(s.players.length).fill(0);
   p.codeTiles=t.racks.map((rack,j)=>rack.map(tile=>i<0||i===j&&s.phase!=='end'?null:{number:numberOn(tile),shape:shapeOn(tile),symbol:shapes[shapeOn(tile)]}));
   p.codeClues=t.history.map(h=>s.players[h.seat].name+'에게 보이는 '+h.number+' '+h.count+'개'+(h.shapeCounts?.length?' · '+h.shapeCounts.map((c,j)=>c?shapes[j]+' '+c+'개':'').filter(Boolean).join(' / '):''));
   if(i===s.turn){
@@ -60,10 +61,13 @@ function codeMove(s,i,k){
     const shapeCounts=shapes.map((_,j)=>visible.filter(v=>shapeOn(v)===j).length);
     t.history.push({seat:i,number,count,shapeCounts});t.history=t.history.slice(-60);
   }else{
-    if(k.slice(6)===t.racks[i].map(numberOn).join(''))return finish(s,[i]);
+    t.points??=Array(s.players.length).fill(0);
+    const correct=k.slice(6)===t.racks[i].map(numberOn).join('');
+    if(correct&&++t.points[i]===3)return finish(s,[i]);
     const old=t.racks[i];t.racks[i]=sortRack(t.deck.splice(0,3));
     t.deck=shuffle([...t.deck,...old]);t.history=[];
-    t.message=s.players[i].name+' 님이 잘못 선언해 새 숫자를 받았어요. 새 단서를 모으세요.';
+    t.message=correct?s.players[i].name+' 님이 맞혔어요. '+t.points[i]+' / 3점':
+      s.players[i].name+' 님이 잘못 선언했어요. 새 단서를 모으세요.';
   }
   next(s);
 }

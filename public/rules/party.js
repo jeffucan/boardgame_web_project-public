@@ -98,6 +98,9 @@ function combatChoices(t,i,p){
   const response=t.battle?.card===15||t.battle?.card===18?0:1;
   if(t.hands[i].includes(response))p.options.push(option('respond:'+response,response===0?'뱅!으로 응수':'빗나감! 내기'));
   if(response===1&&t.gear?.[i]?.includes(13)&&!t.battle?.coverTried)p.options.push(option('barrel','통 뒤로 숨기'));
+  if(t.hp[i]===1&&t.hp.filter(Boolean).length>2&&t.hands[i].includes(2)){
+    p.options.push(option('last-beer','맥주로 탈락 피하기'));
+  }
   p.options.push(option('hit','피해 1 받기'));
 }
 function bangView(s,i){
@@ -250,6 +253,12 @@ function bangMove(s,i,k){
     cue(t,i,'play',13,t.attacker,safe?'통으로 회피':'통 판정 실패');
     if(safe)nextResponder(s);
     return;
+  }
+  if(action==='last-beer'){
+    cue(t,i,'result',t.battle?.card??0,t.attacker,'피해 1');
+    use(2,null,'맥주 · 탈락 회피');
+    t.hp[i]=Math.min(t.max[i],jobOf(t,i)===3?2:1);
+    nextResponder(s);return;
   }
   if(action==='hit'||action==='respond'){
     const attacker=t.attacker,b=t.battle;

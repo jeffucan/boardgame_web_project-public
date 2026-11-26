@@ -104,3 +104,22 @@ chooseWest(cards,0,'play:20');assert.equal(cards.table.hp[0],5);
 const before=cards.table.hands[0].length;
 chooseWest(cards,0,'play:21');assert.equal(cards.table.hands[0].length,before+2);
 console.log('Nine new cards, duel, area responses, market order, damage and public cues PASS');
+const {startStrategy,strategyMove,strategyView}=await import('../public/rules/strategy.js');
+const gems={game:'splendor',players:[{name:'A'},{name:'B'}]};startStrategy(gems);
+const initial=gems.table.decks[0].length;
+assert.equal(strategyMove(gems,0,'reserveDeck',{tier:0}),undefined);
+assert.equal(strategyView(gems,0,'TEST',1).table.deckCounts[0],initial-1);
+assert.ok(strategyView(gems,0,'TEST',1).table.holdings[0].reserved[0]);
+assert.equal(strategyView(gems,1,'TEST',1).table.holdings[0].reserved[0],null);
+const rescue=westernFixture();
+rescue.table.hands[0]=[0];rescue.table.hands[1]=[2];rescue.table.hp[1]=1;
+chooseWest(rescue,0,'shoot:1');chooseWest(rescue,1,'last-beer');
+assert.equal(rescue.table.hp[1],1);assert.equal(rescue.turn,0);assert.equal(rescue.table.hands[1].length,0);
+const  code={game:'code777',players:[{name:'A'},{name:'B'}]};classicStart(code);
+for(let n=1;n<=3;n++){
+  const key='guess:'+code.table.racks[0].map(tile=>tile.split(':')[0]).join('');
+  chooseWest(code,0,key);assert.equal(code.table.points[0],n);
+  if(n<3){assert.equal(code.phase,'play');chooseWest(code,1,'clue');}
+}
+assert.equal(code.phase,'end');
+console.log('Deck reservation privacy, last-life recovery, and three-point deduction PASS');

@@ -154,7 +154,7 @@ export function westernTable(room,brief,board,{el,button,act}){
   if(room.me>=0){
     hand.append(el('h3','내 손패 · '+west.hand.length+'장'));
     west.hand.forEach(id=>{
-      const matches=options.filter(o=>o.key.startsWith(actions[id])||o.key==='respond:'+id||o.key==='discard:'+id);
+      const matches=options.filter(o=>o.key.startsWith(actions[id])||o.key==='respond:'+id||id===2&&o.key==='last-beer'||o.key==='discard:'+id);
       const card=button('',()=>{
         for(const item of cards.children)item.setAttribute('aria-pressed',String(item===card));
         available.replaceChildren(...matches.map(o=>button(o.label,()=>choose(o.key))));

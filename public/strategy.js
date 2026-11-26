@@ -138,6 +138,13 @@ export function drawStrategy(room, brief, board, {el,button,act}) {
       options('보석 가져오기',take.map(p=>[p,p.map(c=>colors[c]).join(' + ')]),colors=>act('take',{colors}));
       brief.append(button('차례 넘기기',()=>act('pass'),'quiet'));
     }
+    if(myTurn&&!t.discard&&h.reserved.length<3){
+      const piles=el('div',undefined,'turn-actions');
+      for(const [tier,count] of (t.deckCounts??[]).entries()){
+        if(count)piles.append(button((tier+1)+'단계 더미 예약 · '+count+'장',()=>act('reserveDeck',{tier}),'quiet'));
+      }
+      if(piles.childElementCount)brief.append(piles);
+    }
     function card(item,slot,personal) {
       if(!item) return;
       const tile=el('article',undefined,'seat zone');

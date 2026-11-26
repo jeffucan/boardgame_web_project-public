@@ -18,7 +18,7 @@ function classic(room){
     if(!options.length)return null;
   }
   if(room.game==='bang'){
-    const best=['respond:','barrel','hit','buy:','beer','coach','rifle','equip:','jail:','dynamite:','duel:','play:','steal:','remove:','shoot:','end','discard:'].find(prefix=>options.some(o=>o.key.startsWith(prefix)));
+    const best=['respond:','barrel','last-beer','hit','buy:','beer','coach','rifle','equip:','jail:','dynamite:','duel:','play:','steal:','remove:','shoot:','end','discard:'].find(prefix=>options.some(o=>o.key.startsWith(prefix)));
     options=options.filter(o=>o.key.startsWith(best));
   }
   if(room.game==='code777'){
@@ -30,7 +30,7 @@ function classic(room){
         return [...candidate+others].filter(n=>n===m[2]).length===Number(m[3]);
       });
     });
-    options=guesses.length===1?guesses:options.filter(o=>o.key==='clue');
+    options=guesses.length===1||guesses.length&&p.notes.length>=room.players.length*2&&Math.random()<.25?guesses:options.filter(o=>o.key==='clue');
   }
   if(room.game==='yacht'){
     const scoring=options.filter(o=>o.key.startsWith('score:')).sort((a,b)=>parseInt(b.label.split(' · ')[1])-parseInt(a.label.split(' · ')[1]));
