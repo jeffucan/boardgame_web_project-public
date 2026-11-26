@@ -44,10 +44,11 @@ try {
 } catch {}
 const demoGame=new URL(location.href).searchParams.get('demo');
 let practice=null;
-if(demoGame&&Object.hasOwn(games,demoGame)){
+if(demoGame&&Object.hasOwn(games,demoGame)&&!games[demoGame].retired){
   practice=demoGame==='kraken'?(await import('./practice.js')).practiceSession()
     :(await import('./club-practice.js')).practiceSession(demoGame);
 }
+if(demoGame&&games[demoGame]?.retired)history.replaceState(null,'','/');
 if(practice)session={code:'연습방'};
 let busy = false;
 let polling = false;
@@ -641,7 +642,7 @@ const shelves = [
   ['카드·자원', ['dalmuti','splendor']],
   ['주사위·베팅', ['dice','auction','yacht','nothanks']],
   ['순발력', ['halli']],
-  ['1인 퍼즐', ['hanoi','lights']]
+  ['1인 퍼즐', ['lights']]
 ];
 let activeGenre=null;
 

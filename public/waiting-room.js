@@ -9,7 +9,7 @@ export function waitingRoom(room,games,actions,{el,button,act}){
   if(host){
     const form=el('div',undefined,'waiting-switch'),label=el('label','이번에 할 게임');
     const select=el('select');select.id='lobby-game';label.htmlFor=select.id;
-    Object.entries(games).forEach(([id,g])=>{const opt=el('option',g.name);opt.value=id;select.append(opt);});
+    Object.entries(games).forEach(([id,g])=>{if(g.retired&&id!==room.game)return;const opt=el('option',g.name);opt.value=id;select.append(opt);});
     const key=room.code+'/'+room.game;
     if(key!==pending.key)pending={key,game:room.game};
     select.value=pending.game;
@@ -45,6 +45,7 @@ export function waitingRoom(room,games,actions,{el,button,act}){
   practice.append(el('h2', '게임별 연습방'));
   const links = el('div');
   for (const [id, entry] of Object.entries(games)) {
+    if(entry.retired)continue;
     const link = el('a', entry.name);
     link.href = '/?demo=' + encodeURIComponent(id);
     link.target = '_blank';
