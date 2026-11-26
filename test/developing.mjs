@@ -58,3 +58,15 @@ for(let n=0;n<2;n++){
 }
 assert.ok(classicMove(western,duelist,'choose',{choice:'shoot:'+target}));
 console.log('Western jobs, health recovery, second shot and secret roles PASS');
+t.jobs=[0,1,2,3,4,5,6];
+western.turn=0;t.shot=0;t.hands[0]=[5,0,0,0];
+assert.equal(classicMove(western,0,'choose',{choice:'equip:5'}),undefined);
+assert.equal(classicView(western,0,'TEST',0).panel.west.seats[0].weapon,5);
+t.jobs[0]=7;
+for(let n=0;n<3;n++){
+  assert.equal(classicMove(western,0,'choose',{choice:'shoot:1'}),undefined);
+  t.hands[1]=[1];
+  assert.equal(classicMove(western,1,'choose',{choice:'miss'}),undefined);
+}
+assert.equal(classicView(western,0,'TEST',0).panel.west.cues.filter(c=>c.kind==='play'&&c.value===0&&c.i===0).length,3);
+console.log('Volcanic multiple shots and public play cues PASS');

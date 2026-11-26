@@ -1,8 +1,23 @@
 const roleArt={'보안관':7,'무법자':8,'배신자':9,'부관':10};
 const jobArt=id=>id<7?id:id+4;
-const names=['뱅!','빗나감!','맥주','역마차','소총'];
-const effects=['공격','회피','생명 회복','두 장 뽑기','사거리 2'];
-const actions=['shoot:','miss','beer','coach','rifle'];
+const names=['뱅!','빗나감!','맥주','역마차','소총','볼캐닉','레밍턴','레브 카라빈','윈체스터','야생마','망원경','감옥','다이너마이트'];
+const effects=['공격','회피','생명 회복','두 장 뽑기','사거리 2','사거리 1 · 연사','사거리 3','사거리 4','사거리 5','상대가 보는 거리 +1','내가 보는 거리 −1','차례 방해','다음 차례에 폭발'];
+const actions=['shoot:','miss','beer','coach','rifle','equip:5','equip:6','equip:7','equip:8','equip:9','equip:10','jail:','dynamite:'];
+const symbols=['✹','↝','♨','♞','➶','✷','➵','➵','➵','♞','◉','▥','✹'];
+let lastMatch,lastCue=0;
+
+function animateDeal(from,to,count){
+  const start=from.getBoundingClientRect(),end=to.getBoundingClientRect();
+  for(let i=0;i<count;i++){
+    const card=from.cloneNode(true);card.classList.add('west-flying');
+    card.style.left=start.left+'px';card.style.top=start.top+'px';card.style.width=start.width+'px';
+    document.body.append(card);
+    card.animate([
+      {transform:'translate(0,0) rotate(-10deg)'},
+      {transform:'translate('+(end.left+Math.min(end.width/2,i*23)-start.left)+'px,'+(end.top-start.top)+'px) rotate(8deg) scale(.8)',opacity:.15}
+    ],{duration:540,delay:i*120,easing:'ease-in-out',fill:'both'}).finished.then(()=>card.remove(),()=>card.remove());
+  }
+}
 
 export function westernTable(room,brief,board,{el,button,act}){
   const {west,options,notes,title}=room.panel;
@@ -12,7 +27,8 @@ export function westernTable(room,brief,board,{el,button,act}){
   const center=el('div',undefined,'western-center');
   function face(id){
     const card=el('span',undefined,'west-card-face');
-    const art=el('img');art.src='/west-'+id+'.webp';art.alt='';
+    const art=id<5?el('img'):el('b',symbols[id],'west-symbol');
+    if(id<5){art.src='/west-'+id+'.webp';art.alt='';}
     card.append(art,el('strong',names[id]),el('small',effects[id]));
     return card;
   }
@@ -45,11 +61,12 @@ export function westernTable(room,brief,board,{el,button,act}){
     seat.append(el('strong',player.name+(room.me===i?' · 나':'')),
       el('small',[player.job?.name,player.role??'역할 비공개'].filter(Boolean).join(' · ')),health,
       el('small','손패 '+player.cards+'장'));
-    const weapon=el('small',(player.rifle?'소총':'기본')+' · 거리 '+player.range,'west-weapon');
-    if(player.rifle){
+    const weapon=el('small',(names[player.weapon]??'기본')+' · 거리 '+player.range,'west-weapon');
+    if(player.weapon===4){
       const art=el('img');art.src='/west-4.webp';art.alt='';weapon.prepend(art);
     }
     seat.append(weapon);
+    if(player.gear.length)seat.append(el('small',player.gear.map(id=>names[id]).join(' · '),'west-equipped'));
     felt.append(seat);
   });
   brief.append(el('h2',title));
@@ -96,4 +113,25 @@ export function westernTable(room,brief,board,{el,button,act}){
   for(const o of options.filter(o=>['end','hit'].includes(o.key)))footer.append(button(o.label,()=>choose(o.key)));
   if(room.phase==='end'&&room.me===0)footer.append(button(room.practice?'다시 연습하기':'대기방으로',()=>act('reset')));
   table.append(footer);board.append(table);
+  const cues=west.cues??[];
+  const fresh=lastMatch===room.matchId?cues.filter(event=>event.id>lastCue):cues.filter(event=>event.i===room.me&&event.kind==='draw');
+  lastMatch=room.matchId;lastCue=cues.at(-1)?.id??0;
+  if(fresh.length)requestAnimationFrame(()=>{
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const draws=fresh.filter(event=>event.i===room.me&&event.kind==='draw').reduce((sum,event)=>sum+event.value,0);
+    if(draws&&cards.isConnected&&!reduced){
+      cards.style.opacity='.25';
+      animateDeal(draw,cards,draws);
+      cards.animate([{opacity:.25},{opacity:1}],{delay:420+draws*120,duration:190,fill:'forwards'});
+    }
+    const plays=fresh.filter(event=>event.kind==='play'&&event.i!==room.me).slice(-3);
+    if(plays.length){
+      const layer=el('aside',undefined,'west-play-toast');layer.setAttribute('role','status');document.body.append(layer);
+      for(const [index,event] of plays.entries())setTimeout(()=>{
+        layer.replaceChildren(face(event.value),el('strong',west.seats[event.i].name+' · '+names[event.value]));
+        if(!reduced)layer.animate([{opacity:0,transform:'translate(-50%, 20px) scale(.85)'},{opacity:1,transform:'translate(-50%, 0) scale(1)'}],{duration:220});
+      },index*1050);
+      setTimeout(()=>layer.remove(),plays.length*1050);
+    }
+  });
 }

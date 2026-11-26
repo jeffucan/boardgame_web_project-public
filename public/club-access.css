@@ -131,3 +131,11 @@ html[data-theme=dark] .dev-table button:disabled{color:#cfcad1}
 .west-identity small{font-size:.76rem}
 .west-job-guide{margin:7px auto;width:fit-content;max-width:100%;padding:0 9px}
 .west-job-guide p{font-size:.8rem;margin:6px 0}
+#room .west-hand{padding-top:22px;overflow-y:hidden}
+#room .west-hand-card:not(:disabled):is(:hover,:focus-visible){z-index:2;transform:translateY(-8px) scale(1.12);outline:2px solid #d89245;outline-offset:1px}
+#room .west-hand-card{transition:transform .16s ease,outline-color .16s ease}
+.west-symbol{display:grid;place-items:center;width:100%;aspect-ratio:1;background:#b77d54;color:#fff1d2;font-size:clamp(1.5rem,5vw,3rem)}
+.west-flying{position:fixed;z-index:15;pointer-events:none;margin:0}
+.west-play-toast{position:fixed;z-index:18;top:30%;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:13px;max-width:90vw;padding:8px 14px;border:2px solid #c59b66;border-radius:12px;background:#38251e;color:#fff2d7;box-shadow:0 8px 24px #0007;pointer-events:none}
+.west-equipped{color:#fed798}
+@media(prefers-reduced-motion:reduce){#room .west-hand-card{transition:none}}

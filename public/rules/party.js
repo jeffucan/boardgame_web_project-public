@@ -1,4 +1,4 @@
-import {seats,shuffle,panel,option,finish,result} from './table-utils.js';
+import {seats,shuffle,panel,option,finish,result,die} from './table-utils.js';
 const fruit=['딸기','바나나','자두','라임'];
 function halliStart(s){
   s.phase='play';s.turn=0;
@@ -36,7 +36,7 @@ function halliMove(s,i,k){
 }
 export const halli=[halliStart,halliView,halliMove];
 
-const cardNames=['뱅!','빗나감!','맥주','역마차','소총'];
+const cardNames=['뱅!','빗나감!','맥주','역마차','소총','볼캐닉','레밍턴','레브 카라빈','윈체스터','야생마','망원경','감옥','다이너마이트'];
 const roles=['보안관','무법자','무법자','배신자','부관','무법자','부관'];
 const jobs=[
   ['정찰꾼',3,'기본 사거리와 소총 사거리가 1 늘어납니다.'],
@@ -50,16 +50,32 @@ const jobs=[
   ['도박사',3,'역마차를 내면 카드 세 장을 뽑습니다.'],
   ['목장주',5,'생명이 2 이하일 때 차례를 시작하면 카드 한 장을 추가로 뽑습니다.'],
   ['대장장이',4,'빗나감!으로 공격을 피하면 카드 한 장을 뽑습니다.'],
-  ['주점 주인',4,'두 사람만 남아도 맥주로 회복할 수 있습니다.']
+  ['주점 주인',4,'두 사람만 남아도 맥주로 회복할 수 있습니다.'],
+  ['요리사',3,'뱅!을 내지 않고 차례를 마치면 생명 1을 회복합니다.'],
+  ['목수',4,'다이너마이트 피해를 1 줄입니다.'],
+  ['차장',3,'역마차를 내면 생명도 1 회복합니다.'],
+  ['은행원',4,'자기 차례에 처음으로 장비를 놓으면 카드 1장을 뽑습니다.']
 ];
 const jobOf=(t,i)=>t.jobs?.[i];
-const range=(t,i)=>(t.rifles[i]?2:1)+(jobOf(t,i)===0?1:0);
+const weapon=(t,i)=>t.weapons?.[i]??(t.rifles[i]?4:null);
+const reach={4:2,5:1,6:3,7:4,8:5};
+const range=(t,i)=>(reach[weapon(t,i)]??1)+(jobOf(t,i)===0?1:0);
+function cue(t,i,kind,value){
+  t.cues??=[];t.cues.push({id:(t.cues.at(-1)?.id??0)+1,i,kind,value});
+  if(t.cues.length>24)t.cues.shift();
+}
+function gear(t,i){
+  t.gear??=t.hands.map(()=>[]);
+  return t.gear[i];
+}
 const drawTurn=(t,i)=>draw(t,i,jobOf(t,i)===2||jobOf(t,i)===9&&t.hp[i]<=2?3:2);
 function draw(t,i,amount){
+  const before=t.hands[i].length;
   for(let n=0;n<amount;n++){
     if(!t.stock.length)t.stock=shuffle(t.discard.splice(0));
     if(t.stock.length)t.hands[i].push(t.stock.pop());
   }
+  if(t.hands[i].length>before)cue(t,i,'draw',t.hands[i].length-before);
 }
 function bangStart(s){
   s.phase='play';
@@ -67,7 +83,7 @@ function bangStart(s){
   const dealt=shuffle(seats(jobs.length)).slice(0,role.length);
   const hp=role.map((r,i)=>jobs[dealt[i]][1]+(r==='보안관'?1:0));
   s.turn=role.indexOf('보안관');
-  const t=s.table={roles:role,hp,max:[...hp],stock:shuffle([32,21,10,6,5].flatMap((n,j)=>Array(n).fill(j))),discard:[],hands:role.map(()=>[]),rifles:role.map(()=>false),shot:false,attacker:null,message:''};
+  const t=s.table={roles:role,hp,max:[...hp],stock:shuffle([30,19,8,5,3,2,2,1,1,2,2,2,1].flatMap((n,j)=>Array(n).fill(j))),discard:[],hands:role.map(()=>[]),rifles:role.map(()=>false),shot:false,attacker:null,message:''};
   t.jobs=dealt;
   const armorer=t.jobs.indexOf(1);
   if(armorer>=0){t.rifles[armorer]=true;t.stock.splice(t.stock.indexOf(4),1);}
@@ -78,10 +94,10 @@ function bangView(s,i){
   const alive=seats(s.players.length).filter(j=>t.hp[j]>0);
   p.west={
     stock:t.stock.length,discard:t.discard.at(-1)??null,
-    hand:i>=0?t.hands[i]:[],
+    hand:i>=0?t.hands[i]:[],cues:t.cues??[],
     seats:s.players.map((player,j)=>({
       name:player.name,hp:t.hp[j],max:t.max[j],cards:t.hands[j].length,rifle:t.rifles[j],
-      range:range(t,j),job:jobOf(t,j)===undefined?null:{id:jobOf(t,j),name:jobs[jobOf(t,j)][0],life:jobs[jobOf(t,j)][1],ability:jobs[jobOf(t,j)][2]},
+      weapon:weapon(t,j),gear:t.gear?.[j]??[],range:range(t,j),job:jobOf(t,j)===undefined?null:{id:jobOf(t,j),name:jobs[jobOf(t,j)][0],life:jobs[jobOf(t,j)][1],ability:jobs[jobOf(t,j)][2]},
       role:i===j||t.roles[j]==='보안관'||!t.hp[j]||s.phase==='end'?t.roles[j]:null
     }))
   };
@@ -91,23 +107,58 @@ function bangView(s,i){
     if(hand.includes(1))p.options.push(option('miss','빗나감! 내기'));
     p.options.push(option('hit','피해 1 받기'));
   }else{
-    if(Number(t.shot)<(jobOf(t,i)===6?2:1)&&hand.includes(0))for(const j of alive){
+    if(Number(t.shot)<(weapon(t,i)===5?Infinity:jobOf(t,i)===6?2:1)&&hand.includes(0))for(const j of alive){
       const d=Math.abs(alive.indexOf(i)-alive.indexOf(j));
-      if(j!==i&&Math.min(d,alive.length-d)<=range(t,i))p.options.push(option('shoot:'+j,s.players[j].name+'에게 뱅!'));
+      if(j!==i&&Math.max(1,Math.min(d,alive.length-d)+(t.gear?.[j]?.includes(9)?1:0)-(t.gear?.[i]?.includes(10)?1:0))<=range(t,i))p.options.push(option('shoot:'+j,s.players[j].name+'에게 뱅!'));
     }
     if(hand.includes(2)&&t.hp[i]<t.max[i]&&(alive.length>2||jobOf(t,i)===11))p.options.push(option('beer','맥주 · 생명 회복'));
     if(hand.includes(3))p.options.push(option('coach','역마차 · 두 장 뽑기'));
-    if(hand.includes(4)&&!t.rifles[i])p.options.push(option('rifle','소총 장착 · 거리 2'));
+    if(hand.includes(4)&&weapon(t,i)!==4)p.options.push(option('rifle','소총 장착 · 거리 2'));
+    for(const id of [5,6,7,8,9,10]){
+      if(hand.includes(id)&&weapon(t,i)!==id&&!t.gear?.[i]?.includes(id))p.options.push(option('equip:'+id,cardNames[id]+' 내기'));
+    }
+    if(hand.includes(12))for(const target of alive){
+      if(target!==i&&!t.gear?.[target]?.includes(12))
+        p.options.push(option('dynamite:'+target,s.players[target].name+' 앞에 다이너마이트 놓기'));
+    }
+    if(hand.includes(11))for(const target of alive){
+      if(target!==i&&t.roles[target]!=='보안관'&&!t.gear?.[target]?.includes(11))
+        p.options.push(option('jail:'+target,s.players[target].name+' 감옥에 보내기'));
+    }
     if(hand.length<=t.hp[i]+(jobOf(t,i)===4?1:0))p.options.push(option('end','차례 마치기'));
     else for(const id of new Set(hand))p.options.push(option('discard:'+id,cardNames[id]+' 버리기'));
   }
   return result(s,p);
 }
+function dropGear(t,i){
+  const armed=weapon(t,i);
+  if(armed!==null)t.discard.push(armed);
+  t.rifles[i]=false;
+  if(t.weapons)t.weapons[i]=null;
+  t.discard.push(...gear(t,i).splice(0));
+}
 function bangMove(s,i,k){
   const t=s.table,hand=t.hands[i];
-  function use(id){t.discard.push(hand.splice(hand.indexOf(id),1)[0]);}
+  function remove(id){hand.splice(hand.indexOf(id),1);cue(t,i,'play',id);}
+  function use(id){remove(id);t.discard.push(id);}
   if(k==='end'){
-    do{s.turn=(s.turn+1)%s.players.length;}while(!t.hp[s.turn]);
+    if(jobOf(t,i)===12&&!t.shot)t.hp[i]=Math.min(t.max[i],t.hp[i]+1);
+    t.bankerUsed=false;
+    for(;;){
+      s.turn=(s.turn+1)%s.players.length;
+      if(!t.hp[s.turn])continue;
+      const target=s.turn,slots=gear(t,target);
+      if(slots.includes(12)){
+        slots.splice(slots.indexOf(12),1);t.discard.push(12);cue(t,target,'play',12);
+        const damage=1+Number(die()<=2)-Number(jobOf(t,target)===13);
+        t.hp[target]=Math.max(1,t.hp[target]-damage);
+        t.message=s.players[target].name+' 님 앞에서 다이너마이트가 터졌어요.';
+      }
+      if(!slots.includes(11))break;
+      slots.splice(slots.indexOf(11),1);t.discard.push(11);cue(t,target,'play',11);
+      if(die()>3)break;
+      t.message=s.players[target].name+' 님이 감옥에서 한 차례를 쉽니다.';
+    }
     drawTurn(t,s.turn);t.shot=0;return;
   }
   if(k.startsWith('shoot:')){
@@ -118,7 +169,7 @@ function bangMove(s,i,k){
     const attacker=t.attacker;s.turn=attacker;t.attacker=null;
     if(k==='miss'){use(1);if(jobOf(t,i)===10)draw(t,i,1);return;}
     if(--t.hp[i])return;
-    t.discard.push(...hand.splice(0));if(t.rifles[i]){t.discard.push(4);t.rifles[i]=false;}
+    t.discard.push(...hand.splice(0));dropGear(t,i);
     const live=seats(t.roles.length).filter(j=>t.hp[j]>0);
     if(t.roles[i]==='보안관'){
       const renegade=live.length===1&&t.roles[live[0]]==='배신자';
@@ -128,12 +179,22 @@ function bangMove(s,i,k){
     if(jobOf(t,attacker)===5)draw(t,attacker,1);
     if(t.roles[i]==='무법자')draw(t,attacker,3);
     if(t.roles[i]==='부관'&&t.roles[attacker]==='보안관'){
-      t.discard.push(...t.hands[attacker].splice(0));if(t.rifles[attacker]){t.rifles[attacker]=false;t.discard.push(4);}
+      t.discard.push(...t.hands[attacker].splice(0));dropGear(t,attacker);
     }
   }else if(k==='beer'){use(2);t.hp[i]=Math.min(t.max[i],t.hp[i]+(jobOf(t,i)===3?2:1));}
-  else if(k==='coach'){use(3);draw(t,i,jobOf(t,i)===8?3:2);}
-  else if(k==='rifle'){hand.splice(hand.indexOf(4),1);t.rifles[i]=true;}
-  else use(Number(k.split(':')[1]));
+  else if(k==='coach'){use(3);draw(t,i,jobOf(t,i)===8?3:2);if(jobOf(t,i)===14)t.hp[i]=Math.min(t.max[i],t.hp[i]+1);}
+  else if(k.startsWith('discard:'))t.discard.push(hand.splice(hand.indexOf(Number(k.slice(8))),1)[0]);
+  else if(k.startsWith('dynamite:')){remove(12);gear(t,Number(k.slice(9))).push(12);}
+  else if(k.startsWith('jail:')){remove(11);gear(t,Number(k.slice(5))).push(11);}
+  else{
+    const id=k==='rifle'?4:Number(k.slice(6));remove(id);
+    if(jobOf(t,i)===15&&!t.bankerUsed){t.bankerUsed=true;draw(t,i,1);}
+    if(id>8){gear(t,i).push(id);return;}
+    const previous=weapon(t,i);
+    if(previous!==null)t.discard.push(previous);
+    t.weapons??=t.hands.map(()=>null);
+    t.weapons[i]=id;t.rifles[i]=id===4;
+  }
 }
 export const bang=[bangStart,bangView,bangMove];
 
