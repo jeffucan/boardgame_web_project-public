@@ -177,3 +177,15 @@ body[data-dice-screen=true] .dice-screen-controls{display:flex;position:absolute
 #room .fifteen-tile[data-owner="1"]{background:#96cfca;color:#173333}
 .fifteen-tile.last-number{outline:2px solid #fff0b7;outline-offset:2px}
 .number-owners{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;color:#fff2d2;font-size:.85rem}
+#room[data-game=splendor] .market-tier .development{overflow:hidden;padding:0 0 7px;border:1px solid #b39774;background:#f0e2c7;color:#35291f}
+.development-illustration{display:block;width:100%;height:auto;aspect-ratio:1.6;object-fit:cover;border-bottom:2px solid #a58661}
+#room[data-game=splendor] .development>:not(.development-illustration){margin-inline:5px}
+#room[data-game=splendor] .development-head{margin-top:4px}
+#room[data-game=splendor] .development button{max-width:calc(100% - 10px)}
+.avalon-role-help[open]{display:grid;grid-template-columns:minmax(104px,145px) minmax(0,1fr);gap:10px;align-items:start}
+.avalon-role-help summary{list-style:none;cursor:pointer;max-width:145px;text-align:center}
+.avalon-role-help summary::-webkit-details-marker{display:none}
+.avalon-role-help summary span{font-size:.74rem;text-decoration:underline}
+.avalon-ability{border-inline-start:3px solid #a97136;padding:8px 10px;background:#fff2d9;color:#3e2b20;border-radius:6px;overflow-wrap:anywhere}
+.avalon-ability p{margin:.35em 0 0;line-height:1.5}
+@media(max-width:440px){.avalon-role-help[open]{grid-template-columns:minmax(87px,106px) minmax(0,1fr)}.avalon-role-help summary{padding:5px}.avalon-ability{font-size:.8rem}}

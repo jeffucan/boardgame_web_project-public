@@ -50,7 +50,7 @@ const files = {
   '/auction.webp': ['auction.webp', 'image/webp'],
   '/dice.webp': ['dice.webp', 'image/webp'],
 };
-for(const [family,count,start] of [['coup',5,0],['avalon',6,0],['wolf',5,0],['rank',13,1],['bid',3,0],['gem',6,0],['casino',6,1]]){
+for(const [family,count,start] of [['coup',5,0],['avalon',6,0],['wolf',5,0],['rank',13,1],['bid',3,0],['gem',6,0],['market',5,0],['casino',6,1]]){
   for(let index=start;index<start+count;index++){
     const path='pieces/'+family+'-'+index+'.webp';
     files['/'+path]=[path,'image/webp'];

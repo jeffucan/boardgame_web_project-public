@@ -15,6 +15,30 @@ function handCards(el,title,hand,family){
   if(!hand.length)cards.append(el('p','남은 카드 없음'));
   section.append(cards);return section;
 }
+const avalonAbilities={
+  '멀린':'게임이 시작되면 악의 세력이 누구인지 알아요. 선이 원정을 세 번 성공해도 암살자에게 정체를 들키면 악이 이겨요.',
+  '퍼시벌':'멀린과 모르가나 두 사람이 누구인지 알아요. 둘 중 누가 진짜 멀린인지는 직접 판단해야 해요.',
+  '모르가나':'퍼시벌에게 멀린 후보로 보여요. 악의 세력을 알고, 원정대에 들어가면 성공이나 실패를 낼 수 있어요.',
+  '암살자':'선이 원정을 세 번 성공하면 멀린이라고 생각하는 사람을 한 명 지목해요. 맞히면 악의 승리예요.',
+  '모드레드의 하수인':'다른 악의 세력을 알아요. 원정대에 들어가면 성공이나 실패를 낼 수 있어요.',
+  '아서 왕의 충성스러운 신하':'시작할 때 다른 사람의 역할을 알 수 없어요. 원정대에 들어가면 성공만 낼 수 있어요.'
+};
+let avalonHelp={key:null,expanded:false};
+function avalonRole(room,el){
+  const {role,side}=room.panel.quest;
+  const key=[room.code,room.matchId,role].join('/');
+  if(avalonHelp.key!==key)avalonHelp={key,expanded:false};
+  const details=el('details',undefined,'ceremony-hand avalon-role-help');
+  details.open=avalonHelp.expanded;
+  const summary=el('summary',undefined,'court-card');
+  const art=portrait('avalon',role);if(art)summary.append(art);
+  summary.append(el('small','내 역할 · '+side+' 진영'),el('strong',role),el('span','능력 보기'));
+  const copy=el('div',undefined,'avalon-ability');
+  copy.append(el('strong',role+'의 능력'),el('p',avalonAbilities[role]));
+  details.append(summary,copy);
+  details.addEventListener('toggle',()=>{if(avalonHelp.key===key)avalonHelp.expanded=details.open;});
+  return details;
+}
 const seatColors=['#a7394d','#2b65a3','#14705e','#774aa2','#98620e'];
 function casinoDice(el, dieFace, face, count, owner, color) {
   const group = el('span', undefined, 'casino-dice');
@@ -91,7 +115,7 @@ export function drawPanel(room,brief,board,{el,button,act,dieFace}){
   if(game==='auction'&&p.hand){brief.append(handCards(el,'내 행동 카드',p.hand,'bid'));notes.shift();}
   if(game==='coup'&&p.hand){brief.append(handCards(el,'내 영향력',p.hand,'coup'));notes.shift();}
   if(game==='avalon'&&p.quest){
-    brief.append(expedition(el,p.quest,room.round),handCards(el,'내 역할 · '+p.quest.side+'의 진영',[p.quest.role],'avalon'));notes.shift();
+    brief.append(expedition(el,p.quest,room.round),avalonRole(room,el));notes.shift();
   }
   for(const note of notes)brief.append(el('p',note));
   const choose=(choice,data={})=>act('choose',{choice,matchId:room.matchId,ballot:room.ballot,...data});

@@ -130,7 +130,9 @@ export function drawStrategy(room, brief, board, {el,button,act}) {
       tile.classList.add('development','gem-'+item.color);
       const face=el('div',undefined,'development-head');
       face.append(piece('gem',item.color),el('span',personal?'예약 카드':(1+Math.floor(slot/4))+'단계'),el('strong',item.points+'점'));
-      tile.append(face,el('h3',colors[item.color]+' 보너스'),el('small','구매 비용'),gemTokens(el,item.cost));
+      const art=el('img',undefined,'development-illustration');
+      Object.assign(art,{src:'/pieces/market-'+item.color+'.webp',alt:'',width:384,height:240,decoding:'async'});
+      tile.append(art,face,el('h3',colors[item.color]+' 보너스'),el('small','구매 비용'),gemTokens(el,item.cost));
       if(myTurn&&!t.discard) {
         const deficit=item.cost.reduce((acc,v,c)=>acc+Math.max(0,v-h.bonus[c]-h.tokens[c]),0);
         const buy=button('구매',()=>act('buy',{slot,personal}));buy.disabled ||= deficit>h.tokens[5];
