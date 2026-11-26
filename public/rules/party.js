@@ -1,3 +1,4 @@
+import {randomInt} from './random.js';
 import {seats,shuffle,panel,option,finish,result,die} from './table-utils.js';
 const fruit=['딸기','바나나','자두','라임'];
 function halliStart(s){
@@ -199,7 +200,7 @@ function bangMove(s,i,k){
     const slots=gear(t,n);
     let card;
     if(action==='remove'&&slots.length)card=slots.pop();
-    else if(t.hands[n].length)card=t.hands[n].splice((die()-1)%t.hands[n].length,1)[0];
+    else if(t.hands[n].length)card=t.hands[n].splice(randomInt(t.hands[n].length),1)[0];
     else{card=weapon(t,n);if(t.weapons)t.weapons[n]=null;t.rifles[n]=false;}
     if(action==='steal'){hand.push(card);cue(t,i,'draw',1);}
     else t.discard.push(card);

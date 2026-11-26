@@ -47,10 +47,19 @@ export function westernTable(room,brief,board,{el,button,act}){
     const layer=el('aside',undefined,'west-play-toast');
     const copy=el('div');copy.append(el('strong',next.line[0]),el('span',next.line[1]));
     layer.classList.toggle('west-impact',next.event.kind==='result');
+    layer.classList.toggle('west-defense',next.event.value===1||next.event.value===13);
+    layer.classList.toggle('west-duel',next.event.value===15);
+    layer.classList.toggle('west-supply',[3,17,21].includes(next.event.value));
     layer.setAttribute('aria-hidden','true');
     layer.append(face(next.event.value),copy);document.body.append(layer);
     if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
-      layer.animate([{opacity:0,transform:'translate(-50%, 18px) scale(.85)'},{opacity:1,transform:'translate(-50%, 0) scale(1)'}],{duration:210});
+      const direction=next.event.value===15?-9:next.event.value===1?8:0;
+      const impact=next.event.kind==='result';
+      layer.animate([
+        {opacity:0,transform:'translate(-50%, 18px) rotate('+direction+'deg) scale(.82)'},
+        {opacity:1,transform:'translate(-50%, 0) rotate(0) scale('+(impact?1.08:1.03)+')',offset:.68},
+        {opacity:1,transform:'translate(-50%, 0) scale(1)'}
+      ],{duration:300});
     }
     setTimeout(()=>{layer.remove();playing=false;if(document.querySelector('.western-felt'))playQueue();else playback=[];},850);
   }
