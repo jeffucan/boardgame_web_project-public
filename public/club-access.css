@@ -139,3 +139,11 @@ html[data-theme=dark] .dev-table button:disabled{color:#cfcad1}
 .west-play-toast{position:fixed;z-index:18;top:30%;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:13px;max-width:90vw;padding:8px 14px;border:2px solid #c59b66;border-radius:12px;background:#38251e;color:#fff2d7;box-shadow:0 8px 24px #0007;pointer-events:none}
 .west-equipped{color:#fed798}
 @media(prefers-reduced-motion:reduce){#room .west-hand-card{transition:none}}
+.west-battle-status{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;margin:0 0 10px;padding:10px 13px;border-left:4px solid #bf7b41;border-radius:8px;background:#f1dfbf;color:#42281b}
+.west-battle-status small{flex-basis:100%;font-weight:700}.west-battle-status strong{font-size:1.05rem}
+.west-seat.west-target strong{outline:3px solid #ffd890;box-shadow:0 0 14px #ff8e4d}
+.west-play-toast>div{display:grid;gap:4px}.west-play-toast strong{font-size:1.02rem}.west-play-toast span{display:block}.west-play-toast.west-impact{border-color:#ff9b75;background:#692f25}
+.west-market{display:flex;justify-content:safe center;overflow-x:auto;gap:6px;margin:15px 0;padding:6px}
+.west-play-toast.west-defense:not(.west-impact){border-color:#9acbc1;background:#21433f}
+.west-play-toast.west-duel:not(.west-impact){border-color:#ffcc81;background:#513727}
+.west-play-toast.west-supply:not(.west-impact){border-color:#e1c187;background:#493d24}

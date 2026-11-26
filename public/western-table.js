@@ -1,10 +1,12 @@
 const roleArt={'보안관':7,'무법자':8,'배신자':9,'부관':10};
 const jobArt=id=>id<7?id:id+4;
-const names=['뱅!','빗나감!','맥주','역마차','소총','볼캐닉','레밍턴','레브 카라빈','윈체스터','야생마','망원경','감옥','다이너마이트'];
-const effects=['공격','회피','생명 회복','두 장 뽑기','사거리 2','사거리 1 · 연사','사거리 3','사거리 4','사거리 5','상대가 보는 거리 +1','내가 보는 거리 −1','차례 방해','다음 차례에 폭발'];
-const actions=['shoot:','miss','beer','coach','rifle','equip:5','equip:6','equip:7','equip:8','equip:9','equip:10','jail:','dynamite:'];
-const symbols=['✹','↝','♨','♞','➶','✷','➵','➵','➵','♞','◉','▥','✹'];
+const names=['뱅!','빗나감!','맥주','역마차','소총','볼캐닉','레밍턴','레브 카라빈','윈체스터','야생마','망원경','감옥','다이너마이트','통','캣 벌로우','결투','개틀링','잡화점','인디언!','공황!','술집','웰스 파고'];
+const effects=['공격','회피','생명 회복','두 장 뽑기','사거리 2','사거리 1 · 연사','사거리 3','사거리 4','사거리 5','상대가 보는 거리 +1','내가 보는 거리 −1','차례 방해','다음 차례에 폭발','확률로 회피','장비 또는 손패 제거','뱅!으로 응수','전원에게 사격','공개 카드 선택','뱅!으로 방어','근거리 손패 강탈','모두 생명 +1','세 장 뽑기'];
+const actions=['shoot:','miss','beer','coach','rifle','equip:5','equip:6','equip:7','equip:8','equip:9','equip:10','jail:','dynamite:','equip:13','remove:','duel:','play:16','play:17','play:18','steal:','play:20','play:21'];
+const symbols=['✹','↝','♨','♞','➶','✷','➵','➵','➵','♞','◉','▥','✹','◉','✂','⚔','✷','▤','❯','✦','♨','➳'];
 let lastMatch,lastCue=0;
+let playback=[];
+let playing=false;
 
 function animateDeal(from,to,count){
   const start=from.getBoundingClientRect(),end=to.getBoundingClientRect();
@@ -32,6 +34,26 @@ export function westernTable(room,brief,board,{el,button,act}){
     card.append(art,el('strong',names[id]),el('small',effects[id]));
     return card;
   }
+  function describes(event){
+    const from=west.seats[event.i]?.name??'';
+    const to=west.seats[event.target]?.name;
+    if(event.kind==='result')return [from,event.message];
+    return [to?from+' → '+to:from,event.message||(event.value===1?'빗나감! · 회피':names[event.value])];
+  }
+  function playQueue(){
+    if(playing||!playback.length)return;
+    playing=true;
+    const next=playback.shift();
+    const layer=el('aside',undefined,'west-play-toast');
+    const copy=el('div');copy.append(el('strong',next.line[0]),el('span',next.line[1]));
+    layer.classList.toggle('west-impact',next.event.kind==='result');
+    layer.setAttribute('aria-hidden','true');
+    layer.append(face(next.event.value),copy);document.body.append(layer);
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      layer.animate([{opacity:0,transform:'translate(-50%, 18px) scale(.85)'},{opacity:1,transform:'translate(-50%, 0) scale(1)'}],{duration:210});
+    }
+    setTimeout(()=>{layer.remove();playing=false;if(document.querySelector('.western-felt'))playQueue();else playback=[];},850);
+  }
   function portrait(id,kind){
     const art=el('img',undefined,kind);art.src='/bang-person-'+id+'.webp';art.alt='';return art;
   }
@@ -52,6 +74,7 @@ export function westernTable(room,brief,board,{el,button,act}){
     seat.style.setProperty('--y',(50+36*Math.sin(angle))+'%');
     seat.classList.toggle('active',room.turn===i);
     seat.classList.toggle('out',player.hp===0);
+    seat.classList.toggle('west-target',west.battle?.target===i);
     const health=el('span','●'.repeat(player.hp)+'○'.repeat(player.max-player.hp),'west-life');
     health.setAttribute('aria-label','생명 '+player.hp+' / '+player.max);
     const tokens=el('div',undefined,'west-tokens');
@@ -71,7 +94,30 @@ export function westernTable(room,brief,board,{el,button,act}){
   });
   brief.append(el('h2',title));
   for(const note of notes)brief.append(el('p',note));
+  const status=el('div',undefined,'west-battle-status');
+  status.setAttribute('role','status');
+  if(west.battle){
+    const {source,target,card}=west.battle;
+    status.append(el('strong',west.seats[source].name+' → '+west.seats[target].name),
+      el('span',names[card]+' · '+(room.me===target?'내가 응답할 차례':'응답 기다리는 중')));
+  }else if(room.phase==='play'&&west.market.length){
+    status.append(el('strong','잡화점'),el('span',west.seats[room.turn].name+' 님이 카드를 고르는 중'));
+  }
+  if(west.latest){
+    const [from,line]=describes(west.latest);
+    status.append(el('small',from+' · '+line));
+  }
+  if(status.childElementCount)table.append(status);
   table.append(felt);
+  if(west.market.length){
+    const market=el('div',undefined,'west-market');
+    west.market.forEach((id,slot)=>{
+      const o=options.find(o=>o.key==='buy:'+slot);
+      const item=button('',()=>choose(o.key),'west-hand-card');
+      item.disabled ||= !o;item.append(face(id));market.append(item);
+    });
+    table.append(market);
+  }
   const mine=west.seats[room.me];
   if(mine?.job||mine?.role){
     const identity=el('div',undefined,'west-identity');
@@ -99,7 +145,7 @@ export function westernTable(room,brief,board,{el,button,act}){
   if(room.me>=0){
     hand.append(el('h3','내 손패 · '+west.hand.length+'장'));
     west.hand.forEach(id=>{
-      const matches=options.filter(o=>o.key.startsWith(actions[id])||o.key==='discard:'+id);
+      const matches=options.filter(o=>o.key.startsWith(actions[id])||o.key==='respond:'+id||o.key==='discard:'+id);
       const card=button('',()=>{
         for(const item of cards.children)item.setAttribute('aria-pressed',String(item===card));
         available.replaceChildren(...matches.map(o=>button(o.label,()=>choose(o.key))));
@@ -110,11 +156,12 @@ export function westernTable(room,brief,board,{el,button,act}){
     hand.append(cards,available);table.append(hand);
   }
   const footer=el('div',undefined,'dev-actions');
-  for(const o of options.filter(o=>['end','hit'].includes(o.key)))footer.append(button(o.label,()=>choose(o.key)));
+  for(const o of options.filter(o=>['end','hit','barrel'].includes(o.key)))footer.append(button(o.label,()=>choose(o.key)));
   if(room.phase==='end'&&room.me===0)footer.append(button(room.practice?'다시 연습하기':'대기방으로',()=>act('reset')));
   table.append(footer);board.append(table);
   const cues=west.cues??[];
   const fresh=lastMatch===room.matchId?cues.filter(event=>event.id>lastCue):cues.filter(event=>event.i===room.me&&event.kind==='draw');
+  if(lastMatch!==room.matchId)playback=[];
   lastMatch=room.matchId;lastCue=cues.at(-1)?.id??0;
   if(fresh.length)requestAnimationFrame(()=>{
     const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -124,14 +171,7 @@ export function westernTable(room,brief,board,{el,button,act}){
       animateDeal(draw,cards,draws);
       cards.animate([{opacity:.25},{opacity:1}],{delay:420+draws*120,duration:190,fill:'forwards'});
     }
-    const plays=fresh.filter(event=>event.kind==='play'&&event.i!==room.me).slice(-3);
-    if(plays.length){
-      const layer=el('aside',undefined,'west-play-toast');layer.setAttribute('role','status');document.body.append(layer);
-      for(const [index,event] of plays.entries())setTimeout(()=>{
-        layer.replaceChildren(face(event.value),el('strong',west.seats[event.i].name+' · '+names[event.value]));
-        if(!reduced)layer.animate([{opacity:0,transform:'translate(-50%, 20px) scale(.85)'},{opacity:1,transform:'translate(-50%, 0) scale(1)'}],{duration:220});
-      },index*1050);
-      setTimeout(()=>layer.remove(),plays.length*1050);
-    }
+    playback.push(...fresh.filter(event=>event.kind!=='draw').map(event=>({event,line:describes(event)})));
+    playQueue();
   });
 }

@@ -54,7 +54,7 @@ western.turn=duelist;t.shot=0;t.hands[duelist]=[0,0,0];
 for(let n=0;n<2;n++){
   assert.equal(classicMove(western,duelist,'choose',{choice:'shoot:'+target}),undefined);
   t.hands[target]=[1];
-  assert.equal(classicMove(western,target,'choose',{choice:'miss'}),undefined);
+  assert.equal(classicMove(western,target,'choose',{choice:'respond:1'}),undefined);
 }
 assert.ok(classicMove(western,duelist,'choose',{choice:'shoot:'+target}));
 console.log('Western jobs, health recovery, second shot and secret roles PASS');
@@ -66,7 +66,41 @@ t.jobs[0]=7;
 for(let n=0;n<3;n++){
   assert.equal(classicMove(western,0,'choose',{choice:'shoot:1'}),undefined);
   t.hands[1]=[1];
-  assert.equal(classicMove(western,1,'choose',{choice:'miss'}),undefined);
+  assert.equal(classicMove(western,1,'choose',{choice:'respond:1'}),undefined);
 }
 assert.equal(classicView(western,0,'TEST',0).panel.west.cues.filter(c=>c.kind==='play'&&c.value===0&&c.i===0).length,3);
 console.log('Volcanic multiple shots and public play cues PASS');
+function westernFixture(){
+  const state={game:'bang',players:['A','B','C','D'].map(name=>({name}))};
+  classicStart(state);
+  Object.assign(state.table,{hp:[4,4,4,4],max:[5,4,4,4],roles:['보안관','무법자','무법자','배신자'],
+    jobs:[0,1,2,3],hands:[[13,14,15,16,17,18,19,20,21],[0,1,2],[0,1,2],[0,1,2]],stock:Array(30).fill(0),gear:[[],[],[],[]],rifles:[false,false,false,false]});
+  state.turn=0;return state;
+}
+const chooseWest=(state,seat,choice)=>assert.equal(classicMove(state,seat,'choose',{choice}),undefined);
+const duel=westernFixture();
+chooseWest(duel,0,'duel:1');
+assert.deepEqual(classicView(duel,1,'TEST',0).panel.west.battle,{source:0,target:1,card:15});
+chooseWest(duel,1,'respond:0');
+assert.equal(duel.turn,0);
+chooseWest(duel,0,'hit');
+assert.equal(duel.table.hp[0],3);
+assert.equal(duel.table.cues.at(-1).message,'피해 1');
+for(const [id,response] of [[16,1],[18,0]]){
+  const volley=westernFixture();chooseWest(volley,0,'play:'+id);
+  chooseWest(volley,1,'respond:'+response);
+  chooseWest(volley,2,'hit');chooseWest(volley,3,'hit');
+  assert.deepEqual(volley.table.hp,[4,4,3,3]);assert.equal(volley.turn,0);
+}
+const shop=westernFixture();chooseWest(shop,0,'play:17');
+for(let j=0;j<4;j++)chooseWest(shop,j,'buy:0');
+assert.equal(shop.table.market,null);assert.equal(shop.turn,0);
+assert.deepEqual(shop.table.hands.map(h=>h.length),[9,4,4,4]);
+const cards=westernFixture();
+chooseWest(cards,0,'equip:13');assert.deepEqual(cards.table.gear[0],[13]);
+chooseWest(cards,0,'remove:1');assert.equal(cards.table.hands[1].length,2);
+chooseWest(cards,0,'steal:1');assert.equal(cards.table.hands[1].length,1);
+chooseWest(cards,0,'play:20');assert.equal(cards.table.hp[0],5);
+const before=cards.table.hands[0].length;
+chooseWest(cards,0,'play:21');assert.equal(cards.table.hands[0].length,before+2);
+console.log('Nine new cards, duel, area responses, market order, damage and public cues PASS');

@@ -17,7 +17,7 @@ function classic(room){
     if(!options.length)return null;
   }
   if(room.game==='bang'){
-    const best=['miss','hit','beer','coach','rifle','equip:','jail:','dynamite:','shoot:','end','discard:'].find(prefix=>options.some(o=>o.key.startsWith(prefix)));
+    const best=['respond:','barrel','hit','buy:','beer','coach','rifle','equip:','jail:','dynamite:','duel:','play:','steal:','remove:','shoot:','end','discard:'].find(prefix=>options.some(o=>o.key.startsWith(prefix)));
     options=options.filter(o=>o.key.startsWith(best));
   }
   if(room.game==='code777'){
