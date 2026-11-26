@@ -1,3 +1,4 @@
+import {nobleRequirements} from './rules/strategy.js';
 import {piece,portrait} from './club-art.js';
 const colors=['다이아몬드','사파이어','에메랄드','루비','줄마노(오닉스)','황금'];
 const names=(room,ids)=>ids.map(i=>room.players[i].name).join(', ');
@@ -108,7 +109,21 @@ export function drawStrategy(room, brief, board, {el,button,act}) {
       const group=el('section');group.append(el('h3',title),gemTokens(el,values,showAll));treasury.append(group);
     }
     brief.append(treasury);
-    note('귀족 조건 · '+(t.nobles.map(c=>colors[c]+'·'+colors[(c+1)%5]+' 각 3장').join(' / ')||'모두 방문함'));
+    const patrons=el('section',undefined,'noble-market');
+    patrons.dataset.tier='nobles';
+    patrons.append(el('h3','귀족 타일'));
+    const nobleTiles=el('div',undefined,'noble-tiles');
+    for(const id of t.nobles){
+      const tile=el('article',undefined,'noble-tile');
+      const art=el('img');Object.assign(art,{src:'/pieces/noble.webp',alt:'',width:144,height:144});
+      const need=nobleRequirements(id,t.nobleEdition);
+      art.style.setProperty('--patron-tone',String(id*27)+'deg');
+      tile.append(art,el('strong','위신 3점'),gemTokens(el,need));
+      tile.setAttribute('aria-label','위신 3점 · '+need.flatMap((v,c)=>v?[colors[c]+' '+v+'장']:[]).join(', '));
+      nobleTiles.append(tile);
+    }
+    if(!t.nobles.length)nobleTiles.append(el('p','모든 귀족이 방문했어요.'));
+    patrons.append(nobleTiles);board.append(patrons);
     if(t.closing&&!finished) note('15점 달성! 모두 같은 횟수의 차례를 마치면 정산합니다.');
     if(myTurn&&t.discard) {
       options('10개가 될 때까지 반납',h.tokens.flatMap((v,c)=>v?[[c,colors[c]]]:[]),color=>act('discard',{color}));
@@ -143,7 +158,7 @@ export function drawStrategy(room, brief, board, {el,button,act}) {
     }
     h.reserved.forEach((v,j)=>card(v,j,true));t.market.forEach((v,j)=>card(v,j,false));
     const ledger=el('details',undefined,'session-journal');ledger.append(el('summary','플레이어별 보유 현황'));
-    t.holdings.forEach((p,j)=>ledger.append(el('p',person(j)+' · '+p.points+' 위신 점수 · 할인 '+gems(p.bonus)+' · 보석 '+gems(p.tokens)+' · 예약 '+p.reserved.length+'장')));brief.append(ledger);
+    t.holdings.forEach((p,j)=>ledger.append(el('p',person(j)+' · '+p.points+' 위신 점수 · 할인 '+gems(p.bonus)+' · 보석 '+gems(p.tokens)+' · 예약 '+p.reserved.length+'장 · 귀족 '+(t.patrons?.[j]?.length??0)+'명')));brief.append(ledger);
   } else if(room.game==='dalmuti') {
     note(t.deal+'번째 분배 · 좌석 순서 '+names(room,t.seats));
     if(t.deal>1){

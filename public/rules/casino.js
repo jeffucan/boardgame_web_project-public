@@ -1,4 +1,4 @@
-import {seats,shuffle,die,first,option,panel,finish,name,result} from './table-utils.js';
+import {seats,shuffle,die,first,option,panel,finish,name,result,announce} from './table-utils.js';
 const dollars=v=>'$'+v.toLocaleString('en-US');
 const cards=['레이즈','덫','속임수'];
 const casinos=['골든 너깃','시저스 팰리스','더 미라지','사하라','룩소르','서커스 서커스'];
@@ -29,6 +29,7 @@ function diceRound(s){
 }
 function scoreDice(s){
   const t=s.table,n=s.players.length;
+  const totalsBefore=[...t.scores];
   t.board.forEach((row,k)=>{
     const order=seats(n+1).filter(i=>row[i]>0&&row.filter(x=>x===row[i]).length===1).sort((i,j)=>row[j]-row[i]);
     t.prizes[k].forEach((v,i)=>{
@@ -38,6 +39,10 @@ function scoreDice(s){
       if(seat!==undefined)t.history.push(s.round+'R · '+casinoName(k+1)+' · '+(seat===n?'중립':name(s,seat))+' '+dollars(v));
     });
   });
+  const earnings=t.scores.map((score,i)=>score-totalsBefore[i]);
+  t.settlement={round:s.round,earnings};
+  announce(t,s.round+'라운드 정산','이번 라운드 수익과 누적 상금',
+    earnings.map((amount,i)=>name(s,i)+' · 이번 '+dollars(amount)+' · 누적 '+dollars(t.scores[i])));
   if(s.round===4){
     const high=Math.max(...t.scores), top=seats(n).filter(i=>t.scores[i]===high);
     finish(s,top.filter(i=>t.bills[i]===Math.max(...top.map(j=>t.bills[j]))));
@@ -69,6 +74,7 @@ export function casinoPanel(s,i){
   const p=panel(s.round+' / 4라운드 · '+t.stage);
   if(s.game==='dice'){
     p.casinoBoard=t.board;
+    p.earnings={totals:t.scores,latest:t.settlement};
     p.dice={own:t.own[i],neutral:t.white[i],cash:t.scores[i],bills:t.bills[i],roll:t.roll};
     p.notes.push('내 주사위 '+t.own[i]+'개 · 중립 주사위 '+t.white[i]+'개','내 상금 '+dollars(t.scores[i])+' · 지폐 '+t.bills[i]+'장');
     if(t.roll){

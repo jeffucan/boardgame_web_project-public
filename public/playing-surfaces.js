@@ -138,7 +138,8 @@ export function arrangeSurface(room,surface,brief,board,el){
     const reserve=el('section',undefined,'market-tier personal-reserve');reserve.append(el('h3','내 예약 카드'));
     for(const card of [...board.children]){
       const tier=card.dataset.tier;
-      (tier==='hand'?reserve:rows[Number(tier)]).append(card);
+      if(tier==='nobles')market.append(card);
+      else (tier==='hand'?reserve:rows[Number(tier)]).append(card);
     }
     market.append(...rows.reverse());if(reserve.children.length>1)market.append(reserve);
     board.replaceChildren(market);surface.prepend(board);return;
@@ -151,7 +152,9 @@ export function arrangeSurface(room,surface,brief,board,el){
       const roll=brief.querySelector('button');if(roll&&room.panel.options.some(o=>o.key==='roll'))pad.append(roll);
       surface.prepend(pad);
     }
+    const earnings=brief.querySelector('.casino-earnings');
     if(tray)pad.after(board);else surface.prepend(board);
+    if(earnings)surface.prepend(earnings);
     if(!brief.childElementCount)brief.hidden=true;return;
   }
   const center=el('div'),p=room.panel,t=room.table;

@@ -54,6 +54,20 @@ function casinoDice(el, dieFace, face, count, owner, color) {
   }
   return group;
 }
+function casinoEarnings(room,el){
+  const {totals,latest}=room.panel.earnings;
+  const money=value=>'$'+value.toLocaleString('en-US');
+  const strip=el('section',undefined,'casino-earnings');
+  strip.append(el('h3','공개 상금'));
+  const rows=el('ul');
+  totals.forEach((value,i)=>{
+    const row=el('li');
+    row.append(el('span',room.players[i].name+(i===room.me?' · 나':'')),el('strong',money(value)));
+    if(latest)row.append(el('small',latest.round+'R 수익 +'+money(latest.earnings[i])));
+    rows.append(row);
+  });
+  strip.append(rows);return strip;
+}
 function diceTray(el,dieFace,dice,roller,turn){
   const tray=el('div',undefined,'dice-tray');
   tray.style.setProperty('--player-die',seatColors[turn]);
@@ -111,6 +125,7 @@ export function drawPanel(room,brief,board,{el,button,act,dieFace}){
   if(game==='auction'&&p.ring){drawRing(room,brief,board,{el,button,act});return;}
   brief.append(el('h2',p.title));
   const notes=[...p.notes];
+  if(game==='dice'&&p.earnings)brief.append(casinoEarnings(room,el));
   if(game==='dice'&&p.dice){brief.append(diceTray(el,dieFace,p.dice,room.players[room.turn]?.name,room.turn));notes.splice(0,p.dice.roll?4:2);}
   if(game==='auction'&&p.hand){brief.append(handCards(el,'내 행동 카드',p.hand,'bid'));notes.shift();}
   if(game==='coup'&&p.hand){brief.append(handCards(el,'내 영향력',p.hand,'coup'));notes.shift();}

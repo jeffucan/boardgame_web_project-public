@@ -20,12 +20,18 @@ function gemCard(tier, color, variant) {
   cost[(color+4)%5] += variant%2;
   return {color, cost, points:tier-1+(variant%3===2?1:0)};
 }
+export function nobleRequirements(id,edition){
+  const c=id%5,need=zeros(5);
+  need[c]=need[(c+1)%5]=edition===2&&id<5?4:3;
+  if(id>=5)need[(c+2)%5]=3;
+  return need;
+}
 function gems(n) {
   const decks=[1,2,3].map(t=>shuffle(range(30).map(i=>gemCard(t,i%5,Math.floor(i/5)))));
   return {
     decks, market:decks.flatMap(d=>d.splice(0,4)), bank:[...Array(5).fill([0,0,4,5,7][n]),5],
     holdings:range(n).map(()=>({tokens:zeros(6),bonus:zeros(5),points:0,reserved:[]})),
-    nobles:shuffle(range(5)).slice(0,n+1), discard:false, closing:false,
+    nobles:shuffle(range(10)).slice(0,n+1), nobleEdition:2, patrons:range(n).map(()=>[]), discard:false, closing:false,
   };
 }
 function dal(n, seats=range(n)) {
@@ -74,14 +80,19 @@ function gemTurn(s,i,a,b) {
       if(gold>h.tokens[5]) return '구매할 보석이 부족합니다.';
       need.forEach((v,c)=>{const paid=Math.min(v,h.tokens[c]);h.tokens[c]-=paid;t.bank[c]+=paid;});
       h.tokens[5]-=gold;t.bank[5]+=gold;h.bonus[card.color]++;h.points+=card.points;
-      const noble=t.nobles.findIndex(c=>h.bonus[c]>=3&&h.bonus[(c+1)%5]>=3);
-      if(noble>=0){t.nobles.splice(noble,1);h.points+=3;}
     }
     if(personal) source.splice(b.slot,1);
     else source[b.slot]=t.decks[Math.floor(b.slot/4)].pop()??null;
   } else if(a!=='pass') return '가능한 행동을 선택하세요.';
   t.discard=sum(h.tokens)>10;
   if(t.discard) return;
+  const noble=t.nobles.findIndex(id=>nobleRequirements(id,t.nobleEdition).every((need,c)=>h.bonus[c]>=need));
+  if(noble>=0){
+    const [id]=t.nobles.splice(noble,1);
+    t.patrons??=range(s.players.length).map(()=>[]);
+    t.patrons[i].push(id);h.points+=3;
+    announce(t,'귀족 방문',s.players[i].name+' · 위신 3점 획득');
+  }
   t.closing ||= h.points>=15;
   s.turn=(i+1)%s.players.length;
   if(s.turn===0 && t.closing) {
@@ -197,8 +208,9 @@ export function strategyMove(s,i,a,b){
   }
   if(s.turn!==i) return '현재 차례가 아닙니다.';
   const actions={take:'보석 가져감',buy:'개발 카드 구매',reserve:'개발 카드 한 장 예약',discard:'보석 반환',pass:'차례 넘김',playCards:'카드를 냄'};
+  const previousEvent=s.table.events?.at(-1)?.id;
   const issue=s.game==='splendor'?gemTurn(s,i,a,b):dalTurn(s,i,a,b);
-  if(!issue&&Object.hasOwn(actions,a)){
+  if(!issue&&Object.hasOwn(actions,a)&&previousEvent===s.table.events?.at(-1)?.id){
     const caption=a==='playCards'?b.rank+'번 카드 '+(b.count+b.jokers)+'장 냄':actions[a];
     announce(s.table,s.players[i].name,caption);
     s.table.events.at(-1).recap=true;

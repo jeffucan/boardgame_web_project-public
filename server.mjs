@@ -4,6 +4,7 @@ import { Readable } from 'node:stream';
 import { handle } from './lib/handler.mjs';
 
 const files = {
+  '/pieces/noble.webp':['pieces/noble.webp','image/webp'],
   '/theme.js':['theme.js','text/javascript; charset=utf-8'],
   '/club-access.css':['club-access.css','text/css; charset=utf-8'],
   '/western-table.js':['western-table.js','text/javascript; charset=utf-8'],

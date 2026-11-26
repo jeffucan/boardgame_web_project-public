@@ -220,3 +220,14 @@ body[data-dice-screen=true] .dice-screen-controls{display:flex;position:absolute
 .code-tile[data-shape="1"]{--symbol:#426170}.code-tile[data-shape="2"]{--symbol:#32604c}.code-tile[data-shape="3"]{--symbol:#993827}.code-tile[data-shape="4"]{--symbol:#856013}.code-tile[data-shape="5"]{--symbol:#654282}.code-tile[data-shape="6"]{--symbol:#33374e}
 @media(max-width:560px){.yacht-scene .table-center{inset:22% 16%}.yacht-deck{padding:7px}.cipher-scene .table-position{max-width:36%}.cipher-tiles{padding:4px 3px}}
 .table-card-flight{display:block;position:fixed;width:34px;height:48px;z-index:13;pointer-events:none;border:3px double #dcc184;border-radius:5px;background:repeating-linear-gradient(45deg,#733d57 0 3px,#56344c 3px 7px);box-shadow:0 3px 8px #0005}
+.casino-earnings{padding:8px 11px;background:#182842;color:#fff2d5;border:1px solid #8595ae;border-radius:11px;margin-bottom:8px}
+.casino-earnings h3{margin:0 0 5px;font-size:.93rem}
+.casino-earnings ul{display:flex;flex-wrap:wrap;gap:5px 12px;padding:0;margin:0;list-style:none}
+.casino-earnings li{display:grid;grid-template-columns:auto auto;gap:0 6px;padding:4px 7px;border-radius:5px;background:#273e60;font-size:.8rem}
+.casino-earnings li small{grid-column:1/-1;color:#ffde9c}
+.noble-market{padding:8px 10px;background:#342a25;color:#fff1d6;border:1px solid #ac875c;border-radius:10px}
+.noble-market h3{margin:0 0 8px}
+.noble-tiles{display:flex;flex-wrap:wrap;gap:6px}
+.noble-tile{display:grid;justify-items:center;gap:3px;flex:1 1 85px;max-width:145px;padding:5px;background:#f2e0be;color:#352719;border:2px solid #a98854;border-radius:7px}
+.noble-tile>img{width:100%;height:46px;object-fit:cover;object-position:center 43%;border-radius:3px;filter:hue-rotate(var(--patron-tone))}
+.noble-tile .gem-tokens{justify-content:center}
