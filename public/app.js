@@ -32,6 +32,8 @@ let room;
 let screen = '';
 let freshReveal;
 let previousChat = '';
+let displayedRecap;
+let introOpen=false;
 let momentTimer;
 let revealQueue = [];
 let chatSending = false;
@@ -287,7 +289,9 @@ function render() {
     }
     history.append(list);sections.push(history);
   }
-  if (room.phase!=='lobby'&&!room.panel?.ring) sections.push(turnBanner());
+  if (room.phase!=='lobby') sections.push(turnBanner());
+  const recap=roomRecap();
+  if(recap)sections.push(recap);
   if(game==='kraken'&&room.phase!=='lobby')sections.push(drawKraken(room,seats,{el,button,act}));
   else if(room.phase!=='lobby'&&(room.classic||games[game].strategy)){
     const surface=el('section',undefined,'club-table');
@@ -302,6 +306,17 @@ function render() {
     if(!surface.dataset.seated)sections.push(seats);
   }else sections.push(brief,seats);
   $('room').replaceChildren(...sections);
+  if(recap){
+    const id=recap.dataset.event;
+    if(id!==displayedRecap&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      const gamesWithDice=['dice','yacht'];
+      const start=gamesWithDice.includes(room.game)?'translateY(5px) rotate(-1deg)':'translateY(5px)';
+      recap.animate([{opacity:.55,transform:start},{opacity:1,transform:'translateY(0)'}],{duration:250});
+      const pieces=$('room').querySelectorAll('.game-recap-winner,.lamp.lit,.drop-hole.last,.last-stone');
+      for(const piece of pieces)if(piece!==recap)piece.animate([{opacity:.64},{opacity:1}],{duration:290});
+    }
+    displayedRecap=id;
+  }
   for (const input of $('room').querySelectorAll('select[data-choice]')) {
     const previous = choices.get(input.dataset.choice);
     if ([...input.options].some(option => option.value === previous)) input.value = previous;
@@ -363,7 +378,7 @@ function updateScreen(game) {
   document.title=room?games[game].name+' · '+(next==='waiting'?'대기실':'게임 테이블'):'엄크크 동아리';
   if (screen===next) return;
   screen=next;document.body.dataset.screen=next;
-  if(room) document.body.dataset.gate='inside';
+  if(room&&!introOpen) document.body.dataset.gate='inside';
   if(room) history.replaceState(null,'',(room.practice?'/?demo='+room.game:'/?room='+room.code)+'#'+next);
 
   $('rules').hidden = $('rules-link').hidden = next==='home' && $('detail-game').hidden;
@@ -371,11 +386,32 @@ function updateScreen(game) {
   window.scrollTo(0,0);
   if(next!=='playing'){clearTimeout(momentTimer);revealQueue=[];$('moment').replaceChildren();}
 }
+function roomRecap(){
+  if(room.game==='bang')return;
+  const event=room.events?.at(-1);
+  const reveal=room.game==='kraken'?room.log?.at(-1):null;
+  const end=room.phase==='end'&&(room.winners?.length||room.winner);
+  if(!event&&!reveal&&!end)return;
+  const line=el('div',undefined,'game-recap'+(end?' game-recap-winner':''));
+  line.setAttribute('role','status');
+  line.dataset.event=[room.matchId,room.phase,event?.id,reveal?room.log.length:0].join('/');
+  if(end){
+    const outcome=room.winner?labels[room.winner]+' 승리':
+      ['connect4','othello'].includes(room.game)&&room.winners.length===2?'무승부':
+      room.winners.map(i=>room.players[i].name).join(', ')+' 승리';
+    line.append(el('small','게임 결과'),el('strong',outcome));
+  }else if(reveal){
+    line.append(el('small',reveal.who+' → '+reveal.target),el('strong',labels[reveal.kind]+' 공개'));
+  }else{
+    line.append(el('small',event.title),el('strong',event.caption));
+  }
+  return line;
+}
 function turnBanner(){
   let text;
   if(room.phase==='end') text='게임 종료';
   else if(room.phase==='intermission') text=room.round+'라운드 종료';
-  else if(Number.isInteger(room.turn)) text=room.players[room.turn].name+' 님 차례'+(room.turn===room.me?' · 내 차례':'');
+  else if(Number.isInteger(room.turn)) text=(room.turn===room.me?'내 차례':room.players[room.turn].name+' 님 차례');
   else if(room.classic) text=room.panel.title;
   else if(room.game==='auction') text=room.submitted[room.me]?'입찰 완료 · 다른 사람을 기다리는 중':'모두의 차례 · 비밀 입찰';
   else text=room.table.submitted?'제출 완료 · 다른 사람을 기다리는 중':room.table.stage==='night'?'모두의 차례 · 밤 행동':'모두의 차례 · 토론과 투표';
@@ -414,7 +450,7 @@ function accept(next) {
   if(!sameRoom||old?.matchId!==next.matchId){
     clearTimeout(momentTimer);revealQueue=[];$('moment').replaceChildren();
   }else if(next.events?.length){
-    const fresh=next.events.filter(e=>e.id>(old.events?.at(-1)?.id??0));
+    const fresh=next.events.filter(e=>!e.recap&&e.id>(old.events?.at(-1)?.id??0));
     if(fresh.length){
       const active=$('moment').childElementCount>0;
       revealQueue.push(...fresh.map(e=>({...e,game:next.game,effect:'public-choice',duration:4400})));
@@ -494,7 +530,7 @@ $('chat-form').addEventListener('submit',async event=>{
   }catch(err){if(session===current)status(err.message||'채팅 전송 실패');}
   finally{chatSending=false;}
 });
-document.querySelector('.brand').addEventListener('click',event=>{
+document.querySelector('.brand-name').addEventListener('click',event=>{
   if(room){event.preventDefault();leaveRoom();}
 });
 
@@ -672,8 +708,23 @@ if (practice || session || knownName()) {
   document.body.dataset.gate='inside';
   $('name').value=knownName();
 }
+$('intro-button').addEventListener('click',()=>{
+  introOpen=true;
+  $('nickname-step').hidden=true;
+  document.body.dataset.gate='intro';
+  window.scrollTo(0,0);
+  $('welcome-die').focus({preventScroll:true});
+});
 $('welcome-die').addEventListener('click',event=>{
   event.preventDefault();
+  if(introOpen){
+    introOpen=false;
+    $('nickname-step').hidden=false;
+    document.body.dataset.gate='inside';
+    window.scrollTo(0,0);
+    $('intro-button').focus({preventScroll:true});
+    return;
+  }
   $('welcome-name').focus({preventScroll:true});
   $('nickname-step').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
 });

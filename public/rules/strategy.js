@@ -1,3 +1,4 @@
+import {announce} from './table-utils.js';
 import {randomInt} from './random.js';
 
 const range = n => Array.from({length:n}, (_, i) => i);
@@ -185,14 +186,30 @@ function night(s,i,a,b) {
 export function strategyMove(s,i,a,b){
   if(s.game==='dalmuti'&&s.phase==='end'&&i===0&&a==='dealAgain') return nextDeal(s);
   if(s.phase!=='play') return '게임 진행 중에만 가능합니다.';
-  if(s.game==='werewolf') return night(s,i,a,b);
+  if(s.game==='werewolf'){
+    const stage=s.table.stage;
+    const issue=night(s,i,a,b);
+    if(!issue&&(stage!==s.table.stage||s.phase==='end')){
+      announce(s.table,s.phase==='end'?'투표 종료':'아침이 밝았어요',s.phase==='end'?'모든 투표가 끝났어요.':'토론한 뒤 의심되는 사람을 지목하세요.');
+      s.table.events.at(-1).recap=true;
+    }
+    return issue;
+  }
   if(s.turn!==i) return '현재 차례가 아닙니다.';
-  return s.game==='splendor'?gemTurn(s,i,a,b):dalTurn(s,i,a,b);
+  const actions={take:'보석 가져감',buy:'개발 카드 구매',reserve:'개발 카드 한 장 예약',discard:'보석 반환',pass:'차례 넘김',playCards:'카드를 냄'};
+  const issue=s.game==='splendor'?gemTurn(s,i,a,b):dalTurn(s,i,a,b);
+  if(!issue&&Object.hasOwn(actions,a)){
+    const caption=a==='playCards'?b.rank+'번 카드 '+(b.count+b.jokers)+'장 냄':actions[a];
+    announce(s.table,s.players[i].name,caption);
+    s.table.events.at(-1).recap=true;
+  }
+  return issue;
 }
 export function strategyView(s,i,code,revision){
   const {table:t,players,...rest}=s;
   const result={...rest,code,revision,me:i,players:players.map((p,j)=>({name:p.name,host:j===0}))};
   if(!t) return result;
+  result.events=t.events?.slice();
   if(s.game==='splendor'){
     const {decks,holdings,...publicTable}=t;
     result.table={...publicTable,holdings:holdings.map((p,j)=>({...p,reserved:j===i?p.reserved:p.reserved.map(()=>null)}))};

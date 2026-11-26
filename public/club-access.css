@@ -147,3 +147,12 @@ html[data-theme=dark] .dev-table button:disabled{color:#cfcad1}
 .west-play-toast.west-defense:not(.west-impact){border-color:#9acbc1;background:#21433f}
 .west-play-toast.west-duel:not(.west-impact){border-color:#ffcc81;background:#513727}
 .west-play-toast.west-supply:not(.west-impact){border-color:#e1c187;background:#493d24}
+.game-recap{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;margin:0 0 11px;padding:9px 13px;border-radius:9px;border-inline-start:4px solid #ba8749;background:#f3e8d6;color:#423020}
+.game-recap small{font-weight:800;color:#725131}.game-recap strong{overflow-wrap:anywhere}
+.game-recap-winner{background:#fcdf94;color:#432b15;border-inline-start-color:#a5362d}
+html[data-theme=dark] .game-recap{background:#392e27;color:#fff1d3}
+html[data-theme=dark] .game-recap small{color:#e7bc84}
+#intro-button{display:grid;place-items:center;min-width:40px;min-height:40px;padding:0;background:transparent;border:0;border-radius:9px}
+#intro-button:hover,#intro-button:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+body[data-gate=intro]:has(#welcome-die:focus) #welcome-die{outline-offset:16px}
+#nickname-step[hidden]{display:none}
