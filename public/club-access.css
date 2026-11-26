@@ -189,3 +189,34 @@ body[data-dice-screen=true] .dice-screen-controls{display:flex;position:absolute
 .avalon-ability{border-inline-start:3px solid #a97136;padding:8px 10px;background:#fff2d9;color:#3e2b20;border-radius:6px;overflow-wrap:anywhere}
 .avalon-ability p{margin:.35em 0 0;line-height:1.5}
 @media(max-width:440px){.avalon-role-help[open]{grid-template-columns:minmax(87px,106px) minmax(0,1fr)}.avalon-role-help summary{padding:5px}.avalon-ability{font-size:.8rem}}
+.yacht-scene .table-center{inset:14% 19%;justify-content:center}
+.yacht-deck{display:grid;gap:5px;width:min(100%,360px);padding:10px;background:#132b38ad;border:1px solid #b9a076;border-radius:14px;color:#fff1cf}
+.yacht-slots,.yacht-deck .yacht-tray{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.yacht-slot{display:grid;place-items:center;width:100%;aspect-ratio:1;border:1px dashed #d2b27ba8;border-radius:7px;background:#0c2633}
+.yacht-tray{min-height:39px;padding:3px 0}
+#room .yacht-deck .yacht-piece{display:grid;place-items:center;padding:0;background:transparent;border:0;min-height:0;aspect-ratio:1;box-shadow:none}
+#room .yacht-piece .die-face{width:100%;height:100%;border:1px solid #aa946d;background:#fbefcd;box-shadow:0 3px #827057}
+#room .yacht-piece .die-face i{background:#37271e}
+@media(prefers-reduced-motion:no-preference){.yacht-rolling{animation:yacht-roll .52s ease-out both}.chip-arrives{animation:chip-land .4s ease-out both}}
+@keyframes yacht-roll{0%{translate:-18px -17px;rotate:-75deg;opacity:.25}55%{translate:3px -5px;rotate:16deg}100%{translate:0 0;rotate:0;opacity:1}}
+.lights-scene{background:radial-gradient(ellipse,#263e48,#131d29);border-color:#775438}
+.lights-scene .lamp-grid{background:#17242a;padding:12px;border:3px solid #927242;border-radius:16px;box-shadow:inset 0 0 20px #0009}
+#room .lamp-grid .lamp{aspect-ratio:1;min-height:0;padding:6px;border:1px solid #5a694f;background:#263632;box-shadow:inset 0 3px 7px #0008}
+.lamp i{display:block;border-radius:50%;width:100%;height:100%;background:radial-gradient(at 38% 26%,#65746b,#283833);border:2px solid #899788}
+.lamp.lit i{background:radial-gradient(at 42% 38%,#fffacb,#ffce57 50%,#b66720);border-color:#eec77e;box-shadow:0 0 13px #ffaa4b,0 0 4px #fff6bf inset}
+.chip-offer{display:grid;justify-items:center;align-items:center;gap:3px}.chip-offer .number-card{margin-bottom:0}
+.chip-stack{position:relative;width:58px;height:49px;isolation:isolate}
+.chip-stack i{position:absolute;bottom:calc(var(--layer)*2px);left:5px;width:48px;height:17px;border-radius:50%;border:3px dashed #ffe3a6;background:#b8523b;box-shadow:0 3px #733525}
+@keyframes chip-land{from{translate:22px -27px;rotate:20deg;opacity:.3}to{translate:0 0;rotate:0;opacity:1}}
+.cipher-scene{background-color:#43374d;min-height:385px}
+.cipher-scene .table-position{max-width:40%}
+.cipher-tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;padding:6px 4px 4px;border-bottom:4px solid #ae7943;border-radius:5px;background:#291e28b3}
+#room .cipher-tile{display:grid;place-items:center;min-width:22px;min-height:31px;padding:2px 4px;border-radius:4px;background:#f9ecd3;color:#2c2721;border:1px solid #9f845d;box-shadow:0 3px #775b3c;font-weight:800;opacity:1}
+#room .cipher-tile.black-tile{background:#24252f;color:#f8ecdc;border-color:#898999}
+#room .cipher-tile.exposed{border-color:#e8bb52}
+#room .cipher-tile[aria-pressed=true]{outline:2px solid #ffe09a;translate:0 -4px}
+.cipher-guess{display:flex;align-items:end;justify-content:center;gap:7px;flex-wrap:wrap}
+#room .code-tile b{font-size:11px;line-height:1.2;color:var(--symbol,#65321d)}
+.code-tile[data-shape="1"]{--symbol:#426170}.code-tile[data-shape="2"]{--symbol:#32604c}.code-tile[data-shape="3"]{--symbol:#993827}.code-tile[data-shape="4"]{--symbol:#856013}.code-tile[data-shape="5"]{--symbol:#654282}.code-tile[data-shape="6"]{--symbol:#33374e}
+@media(max-width:560px){.yacht-scene .table-center{inset:22% 16%}.yacht-deck{padding:7px}.cipher-scene .table-position{max-width:36%}.cipher-tiles{padding:4px 3px}}
+.table-card-flight{display:block;position:fixed;width:34px;height:48px;z-index:13;pointer-events:none;border:3px double #dcc184;border-radius:5px;background:repeating-linear-gradient(45deg,#733d57 0 3px,#56344c 3px 7px);box-shadow:0 3px 8px #0005}

@@ -58,7 +58,7 @@ for(const [family,count,start] of [['coup',5,0],['avalon',6,0],['wolf',5,0],['ra
 }
 for(let i=0;i<20;i++)files['/bang-person-'+i+'.webp']=['bang-person-'+i+'.webp','image/webp'];
 for(let i=0;i<5;i++)files['/west-'+i+'.webp']=['west-'+i+'.webp','image/webp'];
-for(const g of ['quoridor','saboteur','connect4','halli','bang','yacht','hanoi','lights','nothanks','code777','davinci'])files['/'+g+'.webp']=[g+'.webp','image/webp'];
+for(const g of ['stones','fifteen','quoridor','saboteur','connect4','halli','bang','yacht','hanoi','lights','nothanks','code777','davinci'])files['/'+g+'.webp']=[g+'.webp','image/webp'];
 for(const module of ['duels','puzzles','deduction','party','quoridor','saboteur','connect4','random','table-utils','casino','avalon','coup','classic','strategy','othello']){
   files['/rules/'+module+'.js']=['rules/'+module+'.js','text/javascript; charset=utf-8'];
 }

@@ -33,6 +33,7 @@ let screen = '';
 let freshReveal;
 let previousChat = '';
 let displayedRecap;
+let motionBefore;
 let introOpen=false;
 let introScroll=0;
 let dieAnimation;
@@ -309,6 +310,7 @@ function render() {
     if(!surface.dataset.seated)sections.push(seats);
   }else sections.push(brief,seats);
   $('room').replaceChildren(...sections);
+  if(motionBefore){animateTableChange(motionBefore,room);motionBefore=null;}
   if(recap){
     const id=recap.dataset.event;
     if(id!==displayedRecap&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
@@ -389,6 +391,49 @@ function updateScreen(game) {
   window.scrollTo(0,0);
   if(next!=='playing'){clearTimeout(momentTimer);revealQueue=[];$('moment').replaceChildren();}
 }
+function animateTableChange(previous,current){
+  if(!previous||previous.matchId!==current.matchId||previous.code!==current.code||
+    current.game==='bang'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const root=$('room');
+  const event=current.events?.at(-1),changed=event&&event.id!==previous.events?.at(-1)?.id;
+  const hand=root.querySelector('.playable-hand,.mine-hand,.bid-hand,.ceremony-hand,.market-reserve,.private-area');
+  const table=root.querySelector('.trick-pile,.mine-stage,.wheel-table,.chip-offer,.council-felt,.hands-on,.physical-table,.table-scene');
+  let count=0,towardsHand=false;
+  if(changed&&current.game==='dalmuti'&&event.caption.includes('카드'))count=Number(event.caption.match(/(\d+)장/)?.[1]??0);
+  if(changed&&current.game==='avalon'&&event.caption.startsWith('성공 카드'))count=current.panel?.quest?.team?.length??1;
+  if(changed&&current.game==='coup'&&event.title==='영향력 공개')count=1;
+  if(changed&&current.game==='werewolf'&&event.title==='아침이 밝았어요')count=3;
+  if(changed&&current.game==='auction'&&event.caption.includes('행동 카드'))count=1;
+  if(changed&&current.game==='splendor'&&event.caption.includes('카드')){count=1;towardsHand=true;}
+  if(changed&&current.game==='halli'&&event.caption.includes('카드'))count=1;
+  if(changed&&current.game==='saboteur'&&event.caption.includes('카드'))count=1;
+  if(changed&&current.game==='nothanks'&&event.caption.includes('받기')){count=1;towardsHand=true;}
+  if(changed&&current.game==='code777'&&event.caption.includes('질문 카드'))count=1;
+  if(changed&&current.game==='davinci'&&event.caption.includes('뽑음')){count=1;towardsHand=true;}
+  if(current.game==='kraken'&&current.log?.length>previous.log?.length)count=1;
+  if(changed&&current.game==='dice'&&current.panel?.dice?.roll&&!previous.panel?.dice?.roll){
+    root.querySelectorAll('.rolled-dice .die-face').forEach((die,i)=>die.animate([
+      {transform:'translate(-10px,-13px) rotate(-90deg)',opacity:.4},
+      {transform:'translate(0,0) rotate(0)',opacity:1}
+    ],{duration:400,delay:i*28,easing:'ease-out',fill:'backwards'}));
+  }
+  if(!table||!count)return;
+  const board=table.getBoundingClientRect();
+  const edge=hand?.getBoundingClientRect();
+  const mid={x:board.left+board.width*.5,y:board.top+Math.min(board.height*.35,150)};
+  const outer=edge?{x:edge.left+edge.width*.5,y:edge.top+24}:{x:mid.x+70,y:mid.y+72};
+  const [from,to]=towardsHand?[mid,outer]:[outer,mid];
+  if(Math.max(from.y,to.y)<0||Math.min(from.y,to.y)>innerHeight)return;
+  for(let j=0;j<Math.min(count,8);j++){
+    const piece=el('i',undefined,'table-card-flight');
+    piece.setAttribute('aria-hidden','true');
+    Object.assign(piece.style,{left:from.x+'px',top:from.y+'px'});
+    document.body.append(piece);
+    piece.animate([{transform:'translate(-50%,-50%) rotate(-18deg)',opacity:.85},
+      {transform:'translate('+(to.x-from.x-17+j*3)+'px,'+(to.y-from.y-24)+'px) rotate(8deg)',opacity:.28}],
+      {duration:470,delay:j*100,easing:'ease-out',fill:'both'}).finished.then(()=>piece.remove(),()=>piece.remove());
+  }
+}
 function roomRecap(){
   if(room.game==='bang')return;
   const event=room.events?.at(-1);
@@ -449,6 +494,7 @@ function accept(next) {
   const old=room;
   if(old && old.code===next.code && old.matchId===next.matchId && next.revision<old.revision)return false;
   freshReveal=next.game==='kraken'&&next.matchId===old?.matchId&&next.log?.length>(old?.log?.length??0)?next.log.at(-1):undefined;
+  if(old&&old.gameVersion!==next.gameVersion)motionBefore=old;
   room=next;
   const sameRoom=old?.code===next.code;
   if(!sameRoom||old?.matchId!==next.matchId){

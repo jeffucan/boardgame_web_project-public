@@ -48,7 +48,7 @@ function yachtStart(s){
 }
 function yachtView(s,i){
   const t=s.table,values=yachtScores(t.dice),p=panel('요트 점수판',['굴림 '+t.rolls+' / 3 · 남길 주사위를 누른 뒤 다시 굴리세요.']);
-  p.diceGame={values:t.dice,held:t.held};p.sheets=t.sheets;p.labels=labels;
+  p.diceGame={values:t.dice,held:t.held,rolls:t.rolls};p.sheets=t.sheets;p.labels=labels;
   if(s.turn===i){
     if(t.rolls<3){
       seats(5).forEach(j=>p.options.push(option('hold:'+j,(j+1)+'번 주사위 고정')));

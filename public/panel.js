@@ -80,7 +80,7 @@ function expedition(el,quest,round){
 }
 export function drawPanel(room,brief,board,{el,button,act,dieFace}){
   const p=room.panel,game=room.game;
-  if(Object.hasOwn(additions,game)){developmentTable(room,brief,board,{el,button,act});return;}
+  if(Object.hasOwn(additions,game)){developmentTable(room,brief,board,{el,button,act,dieFace});return;}
   if(room.spectating&&game!=='dice'&&!(p.race||p.mine||p.four||p.ring||p.discs)){
     brief.append(el('h2',p.title));p.notes.forEach(line=>brief.append(el('p',line)));
     p.zones.forEach(([title,...lines])=>{const tile=el('article',undefined,'seat zone');tile.append(el('h3',title));lines.forEach(s=>tile.append(el('p',s)));board.append(tile);});return;

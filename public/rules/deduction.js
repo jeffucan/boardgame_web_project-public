@@ -9,7 +9,7 @@ function thanksStart(s){
 }
 function thanksView(s,i){
   const t=s.table,p=panel('받을까요, 넘길까요?');
-  p.feature=t.deck.at(-1)?.toString()??'끝';p.notes=['카드 위의 칩 '+t.pot+'개 · 남은 카드 '+t.deck.length+'장'];
+  p.feature=t.deck.at(-1)?.toString()??'끝';p.chipPot=t.pot;p.notes=['카드 위의 칩 '+t.pot+'개 · 남은 카드 '+t.deck.length+'장'];
   if(i>=0)p.notes.push('내 칩 '+t.chips[i]+'개');
   s.players.forEach((pl,j)=>p.zones.push([pl.name,sorted(t.hands[j]).join(' · ')||'받은 카드 없음',s.phase==='end'?score(t.hands[j],t.chips[j])+'점':'']));
   if(s.turn===i){p.options=[option('take','카드와 칩 받기')];if(t.chips[i])p.options.push(option('pass','칩 1개 내고 넘기기'));}
@@ -23,17 +23,26 @@ function thanksMove(s,i,k){
 }
 export const nothanks=[thanksStart,thanksView,thanksMove];
 
+const shapes=['●','▲','■','◆','✦','⬟','✚'];
+const numberOn=tile=>Number(String(tile).split(':')[0]);
+const shapeOn=tile=>{
+  const [n,copy=0]=String(tile).split(':').map(Number);
+  return (n-1+copy)%shapes.length;
+};
+const sortRack=tiles=>[...tiles].sort((a,b)=>numberOn(a)-numberOn(b));
 function codeStart(s){
   s.phase='play';s.turn=0;
-  const deck=shuffle(seats(7).flatMap(i=>Array(i+1).fill(i+1)));
-  s.table={racks:s.players.map(()=>sorted(deck.splice(0,3))),deck,history:[],clues:shuffle(seats(7).map(n=>n+1)),message:''};
+  const deck=shuffle(seats(7).flatMap(i=>seats(i+1).map(copy=>(i+1)+':'+copy)));
+  s.table={racks:s.players.map(()=>sortRack(deck.splice(0,3))),deck,history:[],clues:shuffle(seats(7).map(n=>n+1)),message:''};
 }
 function codeView(s,i){
   const t=s.table,p=panel('내 받침대의 숫자 세 개',[t.message,...t.history.map(h=>s.players[h.seat].name+'에게 보이는 '+h.number+'은 '+h.count+'개')].filter(Boolean));
-  p.zones=s.players.map((pl,j)=>[pl.name,i<0||i===j&&s.phase!=='end'?'?　?　?':t.racks[j].join('　')]);
+  p.zones=s.players.map((pl,j)=>[pl.name,i<0||i===j&&s.phase!=='end'?'?　?　?':t.racks[j].map(numberOn).join('　')]);
+  p.codeTiles=t.racks.map((rack,j)=>rack.map(tile=>i<0||i===j&&s.phase!=='end'?null:{number:numberOn(tile),shape:shapeOn(tile),symbol:shapes[shapeOn(tile)]}));
+  p.codeClues=t.history.map(h=>s.players[h.seat].name+'에게 보이는 '+h.number+' '+h.count+'개'+(h.shapeCounts?.length?' · '+h.shapeCounts.map((c,j)=>c?shapes[j]+' '+c+'개':'').filter(Boolean).join(' / '):''));
   if(i===s.turn){
     p.options=[option('clue','질문 카드 공개')];
-    const visible=t.racks.flatMap((rack,j)=>i===j?[]:rack);
+    const visible=t.racks.flatMap((rack,j)=>i===j?[]:rack.map(numberOn));
     for(let a=1;a<=7;a++)for(let b=a;b<=7;b++)for(let c=b;c<=7;c++){
       const rack=[a,b,c];
       if(!rack.every(n=>visible.filter(v=>v===n).length+rack.filter(v=>v===n).length<=n))continue;
@@ -46,11 +55,13 @@ function codeMove(s,i,k){
   const t=s.table;
   if(k==='clue'){
     if(!t.clues.length)t.clues=shuffle(seats(7).map(n=>n+1));
-    const number=t.clues.pop(),count=t.racks.flatMap((r,j)=>i===j?[]:r).filter(v=>v===number).length;
-    t.history.push({seat:i,number,count});t.history=t.history.slice(-60);
+    const number=t.clues.pop(),visible=t.racks.flatMap((r,j)=>i===j?[]:r);
+    const count=visible.filter(v=>numberOn(v)===number).length;
+    const shapeCounts=shapes.map((_,j)=>visible.filter(v=>shapeOn(v)===j).length);
+    t.history.push({seat:i,number,count,shapeCounts});t.history=t.history.slice(-60);
   }else{
-    if(k.slice(6)===t.racks[i].join(''))return finish(s,[i]);
-    const old=t.racks[i];t.racks[i]=sorted(t.deck.splice(0,3));
+    if(k.slice(6)===t.racks[i].map(numberOn).join(''))return finish(s,[i]);
+    const old=t.racks[i];t.racks[i]=sortRack(t.deck.splice(0,3));
     t.deck=shuffle([...t.deck,...old]);t.history=[];
     t.message=s.players[i].name+' 님이 잘못 선언해 새 숫자를 받았어요. 새 단서를 모으세요.';
   }
@@ -68,6 +79,10 @@ function davinciStart(s){
 }
 function davinciView(s,i){
   const t=s.table,p=panel(t.stage==='draw'?'가져올 타일의 색을 고르세요':'상대 타일의 숫자를 추리하세요',[t.message,'남은 타일 '+t.deck.length+'개'].filter(Boolean));
+  p.cipher=t.racks.map((rack,j)=>rack.map(v=>({
+    black:v%2===0,open:t.open.includes(v),
+    number:j===i||t.open.includes(v)||s.phase==='end'?tileNumber(v):null
+  })));
   t.racks.forEach((r,j)=>p.zones.push([s.players[j].name,r.map(v=>tileName(v)+(j===i||t.open.includes(v)||s.phase==='end'?tileNumber(v):'?')+(t.open.includes(v)?'✓':'')).join('　')]));
   if(i===s.turn){
     if(t.draw!==null)p.notes.push('이번에 뽑은 타일 · '+tileName(t.draw)+tileNumber(t.draw));
