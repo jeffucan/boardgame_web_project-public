@@ -156,3 +156,24 @@ html[data-theme=dark] .game-recap small{color:#e7bc84}
 #intro-button:hover,#intro-button:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
 body[data-gate=intro]:has(#welcome-die:focus) #welcome-die{outline-offset:16px}
 #nickname-step[hidden]{display:none}
+.dice-screen-controls{display:none}
+body[data-dice-screen=true] #welcome{min-height:140svh}
+body[data-dice-screen=true] .dice-screen-controls{display:flex;position:absolute;z-index:2;top:calc(50svh + clamp(70px,14vw,110px));left:50%;transform:translateX(-50%);flex-direction:column;align-items:center;gap:14px;white-space:nowrap}
+#dice-result{min-height:1.5em;font-size:1.35rem;font-weight:800}
+#dice-back{background:var(--surface);color:var(--ink);border:1px solid var(--border)}
+.duel-cover{display:grid;place-items:center;background:radial-gradient(ellipse at 35% 22%,#8aa08c,#2d554b);color:#ffeaba;font:bold clamp(1.2rem,4vw,2.2rem) Georgia;letter-spacing:.09em;text-shadow:1px 3px #23382c}
+.duel-cover.fifteen{background:radial-gradient(ellipse at 35% 22%,#bb8157,#693f32)}
+#room .duel-scene{background-color:#2d5346}
+.duel-scene .table-center{inset:12px;gap:16px}
+.pebble-piles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(5px,2vw,16px);width:100%;max-width:650px}
+.pebble-piles article{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:10px;padding:8px 4px;background:#142e26a6;border:1px solid #dfac6c7a;border-radius:26px;color:#f5e8cc;font-size:.78rem}
+.pebbles{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:3px;min-height:82px}
+.pebbles i{width:clamp(17px,3vw,32px);height:clamp(13px,2.5vw,26px);border-radius:48% 52% 46% 49%;background:radial-gradient(at 30% 20%,#d5c4a0,#8a7458);box-shadow:0 2px 2px #121e18}
+.pebble-choices{display:flex;flex-wrap:wrap;justify-content:center;gap:3px}
+#room .pebble-choices button{padding:2px 5px;min-height:33px;font-size:.76rem}
+.number-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+#room .fifteen-tile{width:clamp(48px,11vw,72px);aspect-ratio:1;background:#f1deb0;color:#3e2a1b;font:bold 1.4rem Georgia;box-shadow:0 4px 0 #947650}
+#room .fifteen-tile[data-owner="0"]{background:#e4aa83;color:#411f13}
+#room .fifteen-tile[data-owner="1"]{background:#96cfca;color:#173333}
+.fifteen-tile.last-number{outline:2px solid #fff0b7;outline-offset:2px}
+.number-owners{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;color:#fff2d2;font-size:.85rem}

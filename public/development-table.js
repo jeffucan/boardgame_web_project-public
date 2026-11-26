@@ -17,6 +17,33 @@ export function developmentTable(room,brief,board,{el,button,act}){
       for(const n of [...r].reverse()){const disc=el('b',String(n));disc.style.width=(28+n*20)+'%';peg.append(disc);}
       peg.append(el('small',(i+1)+'번'));towers.append(peg);});center.append(towers);
   }
+  if(p.stones){
+    const piles=el('div',undefined,'pebble-piles');
+    p.stones.forEach((count,index)=>{
+      const tray=el('article'),pebbles=el('div',undefined,'pebbles');
+      pebbles.setAttribute('aria-hidden','true');
+      for(let j=0;j<count;j++)pebbles.append(el('i'));
+      tray.append(el('strong',(index+1)+'번 더미 · '+count+'개'),pebbles);
+      const choices=el('div',undefined,'pebble-choices');
+      options.filter(o=>o.key.startsWith(index+':')).forEach(o=>{
+        const b=button(o.key.split(':')[1]+'개',()=>choose(o.key));b.setAttribute('aria-label',o.label);choices.append(b);
+      });
+      tray.append(choices);piles.append(tray);
+    });
+    center.append(piles);
+  }
+  if(p.fifteen){
+    const tiles=el('div',undefined,'number-tiles');
+    for(let n=1;n<=9;n++){
+      const owner=p.fifteen.findIndex(row=>row.includes(n)),o=options.find(o=>o.key===String(n));
+      const tile=button(String(n),()=>choose(o.key),'fifteen-tile');
+      tile.disabled ||= !o;tile.dataset.owner=owner;tile.classList.toggle('last-number',p.lastNumber===n);
+      tile.setAttribute('aria-label',owner===-1?n+' 가져가기':n+' · '+room.players[owner].name+'의 타일');tiles.append(tile);
+    }
+    const players=el('div',undefined,'number-owners');
+    p.fifteen.forEach((numbers,i)=>players.append(el('span',room.players[i].name+' · '+(numbers.join(', ')||'–'))));
+    center.append(tiles,players);
+  }
   if(p.feature)center.append(el('strong',p.feature,'number-card'));
   if(p.lights){const grid=el('div',undefined,'lamp-grid');
     p.lights.forEach((v,i)=>{const b=button(v?'●':'○',()=>choose(String(i)),'lamp');
@@ -69,11 +96,12 @@ export function developmentTable(room,brief,board,{el,button,act}){
   });
   if(racks.childElementCount)scene.append(racks);
   else scene.classList.add('solo-scene');
+  if(p.stones||p.fifteen)scene.classList.add('duel-scene');
   table.append(scene);
   const guesses=options.filter(o=>o.key.startsWith('guess:')||/^\d+:\d+:\d+$/.test(o.key));
   const guessKeys=new Set(guesses.map(o=>o.key));
   for(const o of options){
-    if(p.lights||o.key==='bell'||o.key==='flip'||o.key.startsWith('hold:')||guessKeys.has(o.key))continue;
+    if(p.stones||p.fifteen||p.lights||o.key==='bell'||o.key==='flip'||o.key.startsWith('hold:')||guessKeys.has(o.key))continue;
     actions.append(control(o));
   }
   if(guesses.length){

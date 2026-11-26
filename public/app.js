@@ -34,6 +34,8 @@ let freshReveal;
 let previousChat = '';
 let displayedRecap;
 let introOpen=false;
+let introScroll=0;
+let dieAnimation;
 let momentTimer;
 let revealQueue = [];
 let chatSending = false;
@@ -223,7 +225,7 @@ function render() {
   }, 'quiet'));
   if (room.phase === 'lobby') toolbar.append(el('span', games[game].name, 'game-title'), title, actions);
   else toolbar.append(el('span',room.spectating?'관전석 · '+room.code:room.practice?'1인 연습 · 자동 플레이어 '+(room.players.length-1)+'명':'게임 테이블  /  '+room.code,'game-title'),el('h1',games[game].name),actions);
-  if(game!=='kraken'){
+  if(game!=='kraken'&&!games[game].mark){
     toolbar.classList.add('edition-header');
     const image=el('img',undefined,'edition-art');
     image.src='/'+(game==='auction'?'vabanque':game)+'.webp';image.alt='';
@@ -398,7 +400,7 @@ function roomRecap(){
   line.dataset.event=[room.matchId,room.phase,event?.id,reveal?room.log.length:0].join('/');
   if(end){
     const outcome=room.winner?labels[room.winner]+' 승리':
-      ['connect4','othello'].includes(room.game)&&room.winners.length===2?'무승부':
+      ['connect4','othello','fifteen'].includes(room.game)&&room.winners.length===2?'무승부':
       room.winners.map(i=>room.players[i].name).join(', ')+' 승리';
     line.append(el('small','게임 결과'),el('strong',outcome));
   }else if(reveal){
@@ -432,7 +434,8 @@ function showNextMoment(){
     box.append(image);
   }
   if(next.game){
-    const image=el('img');image.src='/'+next.game+'.webp';image.alt='';
+    const image=games[next.game].mark?el('span',games[next.game].mark,'duel-cover'):el('img');
+    if(!games[next.game].mark){image.src='/'+next.game+'.webp';image.alt='';}
     const copy=el('div',undefined,'notice-copy');
     copy.append(el('strong',next.title),el('span',next.caption));
     for(const line of next.lines)copy.append(el('small',line));
@@ -638,7 +641,7 @@ $('join-link').addEventListener('click', event => {
 const shelves = [
   ['정체 추리', ['kraken','werewolf','avalon','coup','saboteur','bang']],
   ['숫자 추리', ['code777','davinci']],
-  ['보드 전략', ['quoridor','connect4','othello']],
+  ['보드 전략', ['quoridor','connect4','othello','stones','fifteen']],
   ['카드·자원', ['dalmuti','splendor']],
   ['주사위·베팅', ['dice','auction','yacht','nothanks']],
   ['순발력', ['halli']],
@@ -709,23 +712,49 @@ if (practice || session || knownName()) {
   document.body.dataset.gate='inside';
   $('name').value=knownName();
 }
+function closeDiceScreen(){
+  if(!introOpen)return;
+  introOpen=false;
+  dieAnimation?.cancel();
+  delete document.body.dataset.diceScreen;
+  $('nickname-step').hidden=false;
+  document.body.dataset.gate='inside';
+  window.scrollTo(0,introScroll);
+  $('intro-button').focus({preventScroll:true});
+}
 $('intro-button').addEventListener('click',()=>{
-  introOpen=true;
+  introScroll=window.scrollY;introOpen=true;
+  document.body.dataset.diceScreen='true';
   $('nickname-step').hidden=true;
+  $('dice-result').textContent='';
+  const cube=$('welcome-die').querySelector('.club-cube');
+  cube.style.removeProperty('transform');delete cube.dataset.orientation;
+  $('welcome-die').setAttribute('aria-label','주사위 굴리기');
   document.body.dataset.gate='intro';
   window.scrollTo(0,0);
   $('welcome-die').focus({preventScroll:true});
 });
+window.addEventListener('scroll',()=>{if(introOpen&&window.scrollY>=Math.min(110,innerHeight*.16))closeDiceScreen();},{passive:true});
+$('dice-back').addEventListener('click',closeDiceScreen);
 $('welcome-die').addEventListener('click',event=>{
   event.preventDefault();
   if(introOpen){
-    introOpen=false;
-    $('nickname-step').hidden=false;
-    document.body.dataset.gate='inside';
-    window.scrollTo(0,0);
-    $('intro-button').focus({preventScroll:true});
+    const value=1+Math.floor(Math.random()*6);
+    const cube=$('welcome-die').querySelector('.club-cube');
+    const orientations=[[0,0],[0,90],[-90,0],[90,0],[0,-90],[0,180]];
+    const [x,y]=orientations[value-1];
+    const start=cube.dataset.orientation||'rotateX(-22deg) rotateY(-32deg)';
+    dieAnimation?.cancel();
+    const end='rotateX('+x+'deg) rotateY('+y+'deg)';
+    cube.style.transform=end;cube.dataset.orientation=end;
+    const display=()=>{$('dice-result').textContent=value+' 눈';};
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches){display();return;}
+    $('dice-result').textContent='굴리는 중…';
+    dieAnimation=cube.animate([{transform:start},{transform:'rotateX('+(720+x)+'deg) rotateY('+(720+y)+'deg)'}],{duration:650,easing:'cubic-bezier(.18,.75,.36,1)'});
+    dieAnimation.finished.then(display,()=>{});
     return;
   }
+  $('welcome-die').setAttribute('aria-label','닉네임 입력으로 이동');
   $('welcome-name').focus({preventScroll:true});
   $('nickname-step').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
 });

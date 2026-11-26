@@ -1,3 +1,4 @@
+import {stones,fifteen} from './duels.js';
 import {announce} from './table-utils.js';
 import {startAvalon,avalonPanel,avalonMove} from './avalon.js';
 import {startCoup,coupPanel,coupMove} from './coup.js';
@@ -9,7 +10,7 @@ import {startConnect,connectPanel,connectMove} from './connect4.js';
 import {puzzle,yacht} from './puzzles.js';
 import {code777,davinci,nothanks} from './deduction.js';
 import {bang,halli} from './party.js';
-export const newRules={hanoi:puzzle,lights:puzzle,yacht,code777,davinci,nothanks,bang,halli};
+export const newRules={stones,fifteen,hanoi:puzzle,lights:puzzle,yacht,code777,davinci,nothanks,bang,halli};
 const games={...newRules,quoridor:[startQuoridor,quoridorPanel,quoridorMove],saboteur:[startMine,minePanel,mineMove],connect4:[startConnect,connectPanel,connectMove],othello:[startOthello,othelloPanel,othelloMove],avalon:[startAvalon,avalonPanel,avalonMove],coup:[startCoup,coupPanel,coupMove],dice:[startCasino,casinoPanel,casinoMove],auction:[startCasino,casinoPanel,casinoMove]};
 export const classicGame=g=>Object.hasOwn(games,g);
 export function classicStart(s){s.classic=true;games[s.game][0](s);}

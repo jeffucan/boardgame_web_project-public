@@ -1,4 +1,6 @@
 export const additions={
+  stones:{name:'마지막 조약돌',mark:'● ● ●',min:2,max:2,practice:2,difficulty:'쉬움',minutes:5,genre:'수 읽기',intro:'한 더미에서 돌을 1~3개씩 가져가요. 마지막 돌을 챙기면 승리합니다.',rules:'세 더미에서 시작해요. 차례마다 원하는 한 더미에서 돌을 1~3개 가져가세요. 테이블의 마지막 돌을 가져간 사람이 이겨요.'},
+  fifteen:{name:'딱 열다섯',mark:'4 · 9 · 2',min:2,max:2,practice:2,difficulty:'쉬움',minutes:5,genre:'수 읽기',intro:'숫자 타일을 골라 내 타일 세 개의 합을 먼저 15로 만드세요.',rules:'1부터 9까지 각 숫자 타일은 하나뿐이에요. 차례마다 하나를 가져가고 내 타일 중 서로 다른 세 개의 합이 15가 되면 이겨요. 모두 가져갔는데도 승자가 없으면 무승부예요.'},
   halli:{name:'할리갈리',min:2,max:6,practice:3,difficulty:'쉬움',minutes:15,genre:'순발력',intro:'모두의 맨 위 카드에서 같은 과일이 정확히 다섯 개인 순간 종을 치세요.',rules:'차례대로 한 장씩 뒤집고 누구나 종을 칠 수 있어요. 맞으면 펼쳐진 카드를 모두 받고, 틀리면 다른 사람에게 한 장씩 줍니다. 이 개발판은 뽑을 카드가 남은 사람이 한 명이 되면 끝나요. 온라인에서는 서버가 먼저 접수한 종을 판정합니다.'},
   bang:{name:'뱅',min:4,max:7,practice:4,difficulty:'보통',minutes:30,genre:'정체 추리',intro:'보안관과 무법자의 결투. 거리를 재고 뱅!을 낼 상대를 고르세요.',rules:'보안관과 부관은 무법자와 배신자를 모두 제거하고, 무법자는 보안관을 쓰러뜨리세요. 배신자는 혼자 살아남아야 합니다. 보통 매 차례 두 장을 뽑고 뱅!은 한 번 사용해요. 볼캐닉은 사거리 1이며 여러 번 공격할 수 있어요. 빗나감!으로 피하거나 맥주로 회복하세요. 차례를 마치려면 생명 수 이하로 손패를 줄여야 해요. 개발판은 연사 권총과 거리 장비를 장착할 수 있어요. 결투에선 번갈아 뱅!으로 응수하고, 개틀링과 인디언!에는 다른 참가자가 순서대로 응답해요. 잡화점에선 차례대로 공개 카드 한 장을 가져가요. 이 개발판에서 감옥은 다음 차례를 절반 확률로 건너뛰게 하고, 다이너마이트는 상대 앞에 두면 상대의 다음 차례에 생명 1~2를 깎아요. 폭발로 생명이 1 미만으로 내려가지는 않아요. 직업과 능력은 공개이며, 보안관을 제외한 진영은 비밀입니다. 상인은 손패를 한 장 더 남길 수 있어요.'},
   yacht:{name:'요트 다이스',min:1,max:4,practice:2,difficulty:'쉬움',minutes:20,genre:'주사위',intro:'주사위 다섯 개 중 남길 눈을 골라 열두 칸의 점수표를 채워요.',rules:'첫 굴림은 자동이에요. 남길 주사위를 눌러 고정하고 최대 두 번 더 굴리세요. 원하는 항목에 한 번씩 점수를 기록합니다. 숫자 여섯 칸의 합이 63점 이상이면 35점 보너스, 같은 눈 다섯 개는 50점이에요. 12차례 뒤 총점이 높은 사람이 이깁니다.'},
@@ -16,7 +18,9 @@ export function addLibraryCards(el){
     if(g.retired)continue;
     const card=el('label',undefined,'game-option '+id),input=el('input');
     Object.assign(input,{type:'radio',name:'game',value:id});
-    const cover=el('img',undefined,'cover');Object.assign(cover,{src:'/'+id+'.webp',alt:'',width:400,height:400,loading:'lazy'});
+    const cover=g.mark?el('span',g.mark,'cover duel-cover '+id):el('img',undefined,'cover');
+    if(g.mark)cover.setAttribute('aria-hidden','true');
+    else Object.assign(cover,{src:'/'+id+'.webp',alt:'',width:400,height:400,loading:'lazy'});
     const info=el('span',undefined,'game-copy'),people=g.min===g.max?g.min:g.min+'–'+g.max;
     info.append(el('span',people+'인 · '+g.genre,'game-meta'),el('strong',g.name),el('span',g.intro,'tile-desc'));
     const check=el('span',undefined,'game-check');check.setAttribute('aria-hidden','true');card.append(input,cover,check,info);library.append(card);

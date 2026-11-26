@@ -1,3 +1,4 @@
+import {hasFifteen} from './rules/duels.js';
 import {dropAt,lineAt} from './rules/connect4.js';
 const pick=items=>items[Math.floor(Math.random()*items.length)];
 const action=(name,fields={})=>({name,fields});
@@ -34,6 +35,19 @@ function classic(room){
   if(room.game==='yacht'){
     const scoring=options.filter(o=>o.key.startsWith('score:')).sort((a,b)=>parseInt(b.label.split(' · ')[1])-parseInt(a.label.split(' · ')[1]));
     options=scoring[0]&&Number.parseInt(scoring[0].label.split(' · ')[1])>=12?[scoring[0]]:[options.find(o=>o.key==='roll')??scoring[0]];
+  }
+  if(room.game==='stones'){
+    const winning=options.find(o=>{
+      const [i,n]=o.key.split(':').map(Number);
+      return p.stones.reduce((xor,count,j)=>xor^((count-(j===i?n:0))%4),0)===0;
+    });
+    if(winning)return action('choose',{choice:winning.key});
+  }
+  if(room.game==='fifteen'){
+    for(const row of [p.fifteen[room.me],p.fifteen[1-room.me]]){
+      const move=options.find(o=>hasFifteen([...row,Number(o.key)]));
+      if(move)return action('choose',{choice:move.key});
+    }
   }
   if(room.game==='connect4'){
     const cells=p.four.cells;
